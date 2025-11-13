@@ -1,0 +1,428 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container-fluid">
+
+  <!-- En-tête -->
+  <div class="row mb-3">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+          <h3 class="mb-1">Dashboard</h3>
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+              <li class="breadcrumb-item"><a href="#">Dashboard</a></li>
+              <li class="breadcrumb-item active" aria-current="page">Administrateur</li>
+            </ol>
+          </nav>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          {% now "Y-m" as current_month %}
+          <select id="periodSelect" class="form-select form-select-sm" style="width:auto">
+            <option value="mois">Mois</option>
+            <option value="annee">Année</option>
+          </select>
+          <input type="month" id="monthInput" class="form-control form-control-sm" value="{{ current_month }}" style="width:auto">
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  {# ---------- Tuiles (8 cartes) ---------- #}
+
+<div class="col-6 col-md-3">
+  <div class="card text-dark" style="background: linear-gradient(135deg,#65ff5a,#ffc107);">
+    <div class="card-body d-flex justify-content-between align-items-center">
+      <div>
+        <div class="fw-bold">
+          {% if presta_list_url %}
+            <a href="{{ presta_list_url }}" class="stretched-link text-dark text-decoration-none">
+              Participants au culte du dimanche {{ dimanche_date|date:"d/m/Y" }}
+            </a>
+          {% else %}
+            Participants au culte du dimanche {{ dimanche_date|date:"d/m/Y" }}
+          {% endif %}
+        </div>
+        <div class="fs-3">{{ total_dimanche }}</div>
+      </div>
+      <i class="fa fa-users fa-2x opacity-75"></i>
+    </div>
+  </div>
+</div>
+    <p></p>
+  <div class="row g-3">
+
+    {% url 'membre_list' as membre_list_url %}
+    {% url 'identificationpasteur_list' as pasteur_list_url %}
+    {% url 'identificationprestagiaire_list' as presta_list_url %}
+    {% url 'egliselocale_list' as egliselocale_list_url %}
+    {% url 'region_list' as region_list_url %}
+    {% url 'institut_list' as institut_list_url %}
+    {% url 'missionnaire_list' as missionnaire_list_url %}
+   
+
+
+  
+
+    <!-- Fidèles déclarés -->
+    <div class="col-6 col-md-3">
+      <div class="card text-white" style="background: linear-gradient(135deg,#0d6efd,#084298);">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-bold opacity-75">Fidèles déclarés</div>
+            <div class="fs-3">{{ total_membres }}</div>
+          </div>
+          <i class="fa fa-users fa-2x opacity-75"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fidèles enregistrés -->
+    <div class="col-6 col-md-3">
+      <div class="card text-white" style="background: linear-gradient(135deg,#39a6ff,#0ea5e9);">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-bold">
+              {% if membre_list_url %}
+                <a href="{{ membre_list_url }}" class="stretched-link text-white text-decoration-none">Fidèles enregistrés</a>
+              {% else %}Fidèles enregistrés{% endif %}
+            </div>
+            <div class="fs-3">{{ nombre_fidele }}</div>
+          </div>
+          <i class="fa fa-user-check fa-2x opacity-75"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pasteurs -->
+    <div class="col-6 col-md-3">
+      <div class="card text-white" style="background: linear-gradient(135deg,#16a34a,#0f5132);">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-bold">
+              {% if pasteur_list_url %}
+                <a href="{{ pasteur_list_url }}" class="stretched-link text-white text-decoration-none">Pasteurs</a>
+              {% else %}Pasteurs{% endif %}
+            </div>
+            <div class="fs-3">{{ total_pasteurs }}</div>
+          </div>
+          <i class="fa fa-user-tie fa-2x opacity-75"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prestagiaires -->
+    <div class="col-6 col-md-3">
+      <div class="card text-dark" style="background: linear-gradient(135deg,#ffd45a,#ffc107);">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-bold">
+              {% if presta_list_url %}
+                <a href="{{ presta_list_url }}" class="stretched-link text-dark text-decoration-none">Prestagiaires</a>
+              {% else %}Prestagiaires{% endif %}
+            </div>
+            <div class="fs-3">{{ total_prestagiaire }}</div>
+          </div>
+          <i class="fa fa-id-badge fa-2x opacity-75"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Églises locales -->
+    <div class="col-6 col-md-3">
+      <div class="card text-white" style="background: linear-gradient(135deg,#6c757d,#343a40);">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-bold">
+              {% if egliselocale_list_url %}
+                <a href="{{ egliselocale_list_url }}" class="stretched-link text-white text-decoration-none">Églises locales</a>
+              {% else %}Églises locales{% endif %}
+            </div>
+            <div class="fs-3">{{ total_eglises }}</div>
+          </div>
+          <i class="fa fa-church fa-2x opacity-75"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Région EEADCI -->
+    <div class="col-6 col-md-3">
+      <div class="card text-white" style="background: linear-gradient(135deg,#0b1020,#081836);">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-bold">
+              {% if region_list_url %}
+                <a href="{{ region_list_url }}" class="stretched-link text-white text-decoration-none">Région EEADCI</a>
+              {% else %}Région EEADCI{% endif %}
+            </div>
+            <div class="fs-3">{{ nombre_region }}</div>
+          </div>
+          <i class="fa fa-map fa-2x opacity-75"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Instituts EEADCI -->
+    <div class="col-6 col-md-3">
+      <div class="card text-white" style="background: linear-gradient(135deg,#ef4444,#b91c1c);">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-bold">
+              {% if institut_list_url %}
+                <a href="{{ institut_list_url }}" class="stretched-link text-white text-decoration-none">Instituts EEADCI</a>
+              {% else %}Instituts EEADCI{% endif %}
+            </div>
+            <div class="fs-3">{{ nombre_institut }}</div>
+          </div>
+          <i class="fa fa-university fa-2x opacity-75"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Missionnaires -->
+    <div class="col-6 col-md-3">
+      <div class="card text-white" style="background: linear-gradient(135deg,#afe798,#4ad314);">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-bold">
+              {% if missionnaire_list_url %}
+                <a href="{{ missionnaire_list_url }}" class="stretched-link text-dark text-decoration-none">Missionnaires</a>
+              {% else %}Missionnaires{% endif %}
+            </div>
+            <div class="fs-3">{{ total_missionnaire }}</div>
+          </div>
+          <i class="fa fa-flag fa-2x opacity-75"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mariés -->
+    <div class="col-6 col-md-3">
+      <!-- <div class="card bg-white border text-dark"> -->
+        <div class="card text-white" style="background: linear-gradient(135deg,#15c656,#047942);">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-bold">
+            
+                <a href="{% url 'membre_situation_list' sit='marie' %}"class="stretched-link text-white text-decoration-none">Mariés</a>
+              
+            </div>
+            <div class="fs-3">{{ total_maries }}</div>
+          </div>
+          <i class="fa fa-flag fa-2x opacity-75"></i>
+        </div>
+      </div>
+    </div>
+    <!-- Concubins -->
+    <div class="col-6 col-md-3">
+        <div class="card text-white" style="background: linear-gradient(135deg,#bd6d53,#f04006);">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-bold">
+             
+                <a href="{% url 'membre_situation_list' sit='concubin' %}" class="stretched-link text-white text-decoration-none">Concubins</a>
+         
+            </div>
+            <div class="fs-3">{{ total_concubins }}</div>
+          </div>
+          <i class="fa fa-flag fa-2x opacity-75"></i>
+        </div>
+      </div>
+    </div>
+    <!-- Fiancés -->
+    <div class="col-6 col-md-3">
+      <div class="card text-white" style="background: linear-gradient(135deg,#53abbd,#036072);">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-bold">
+            
+                <a href="{% url 'membre_situation_list' sit='fiance' %}" class="stretched-link text-white text-decoration-none">Fiancé(e)s</a>
+             
+            </div>
+            <div class="fs-3">{{ total_fiance }}</div>
+          </div>
+          <i class="fa fa-flag fa-2x opacity-75"></i>
+        </div>
+      </div>
+    </div>
+    <!-- Célibataires -->
+    <div class="col-6 col-md-3">
+      <div class="card text-white" style="background: linear-gradient(135deg,#c470bd,#6e0565);">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-bold">
+              
+                <a href="{% url 'membre_situation_list' sit='celibataire' %}" class="stretched-link text-dark text-decoration-none">Célibataires</a>
+              
+            </div>
+            <div class="fs-3">{{ total_celibataires }}</div>
+          </div>
+          <i class="fa fa-flag fa-2x opacity-75"></i>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Graphiques -->
+  <div class="row g-3 mt-1">
+
+    <!-- Donut -->
+    <div class="col-lg-4">
+      <div class="card h-100">
+        <div class="card-header">Membres par catégorie</div>
+        <div class="card-body p-3">
+          <div class="chart-wrap" style="position:relative; height: 260px;">
+            <canvas id="membreChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Histogramme empilé -->
+    <div class="col-lg-8">
+      <div class="card h-100">
+        <div class="card-header">Participation au culte</div>
+        <div class="card-body p-3">
+          <div class="chart-wrap" style="position:relative; height: 340px;">
+            <canvas id="cultesChart"></canvas>
+          </div>
+          <div id="cultesEmpty" class="text-center small text-muted d-none mt-2">
+            Aucune donnée à afficher pour la période sélectionnée.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% block extra_js %}
+<!-- Chart.js + Datalabels -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+
+<script>
+(() => {
+  // Enregistrer le plugin (Chart.js v4)
+  try { Chart.register(ChartDataLabels); } catch (e) {}
+
+  // ---------- Donut Membres ----------
+  const donutEl = document.getElementById('membreChart');
+  if (donutEl) {
+    const dataDonut = [
+      Number('{{ total_hommes|default:0 }}'),
+      Number('{{ total_femmes|default:0 }}'),
+      Number('{{ total_enfants|default:0 }}')
+    ];
+    const donut = new Chart(donutEl.getContext('2d'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Hommes','Femmes','Enfants'],
+        datasets: [{
+          data: dataDonut,
+          borderWidth: 0,
+          backgroundColor: ['#0d6efd', 'rgba(255,99,132,.85)', 'rgba(255,206,86,.9)']
+        }]
+      },
+      options: {
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom' },
+          datalabels: {
+            color: '#fff',
+            formatter: (v, ctx) => {
+              const total = ctx.chart.data.datasets[0].data.reduce((a,b)=>a+b,0);
+              if(!total || !v) return '';
+              return (v/total*100).toFixed(1)+'%';
+            },
+            font: { weight:'bold' }
+          }
+        }
+      }
+    });
+  }
+
+  // ---------- Histogramme Empilé ----------
+  const barEl = document.getElementById('cultesChart');
+  const emptyMsg = document.getElementById('cultesEmpty');
+  let barChart = null;
+
+  function renderCultes(payload){
+    if (!barEl) return;
+    if (barChart) { barChart.destroy(); barChart = null; }
+
+    const labels  = payload?.labels || [];
+    const hommes  = payload?.hommes || [];
+    const femmes  = payload?.femmes || [];
+    const enfants = payload?.enfants || [];
+
+    const hasData = (labels.length && (hommes.concat(femmes,enfants).some(v => Number(v) > 0)));
+    if (emptyMsg) emptyMsg.classList.toggle('d-none', hasData);
+
+    barChart = new Chart(barEl.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          { label:'Hommes',  data: hommes,  backgroundColor:'#0d6efd' },
+          { label:'Femmes',  data: femmes,  backgroundColor:'rgba(255,99,132,.85)' },
+          { label:'Enfants', data: enfants, backgroundColor:'rgba(255,206,86,.9)' }
+        ]
+      },
+      options: {
+        maintainAspectRatio: false,
+        responsive: true,
+        scales:{ x:{ stacked:true }, y:{ stacked:true, beginAtZero:true } },
+        plugins:{
+          legend:{ position:'bottom' },
+          datalabels:{
+            color:'#fff',
+            anchor:'center', align:'center',
+            formatter:(v, ctx)=>{
+              const t = (hommes[ctx.dataIndex]||0)+(femmes[ctx.dataIndex]||0)+(enfants[ctx.dataIndex]||0);
+              if(!t || !v) return '';
+              return `${v} (${(v/t*100).toFixed(1)}%)`;
+            },
+            font:{weight:'bold'}
+          },
+          title:{ display:true, text:'Participation par catégorie' }
+        }
+      }
+    });
+  }
+
+  function fetchCultes(){
+    const period = document.getElementById('periodSelect')?.value || 'mois';
+    const month  = document.getElementById('monthInput')?.value || '';
+
+    const params = new URLSearchParams({period});
+    if (period === 'mois' && month) {
+      const [y,m] = month.split('-');
+      if (y && m) { params.append('year', y); params.append('month', m); }
+    }
+
+    // Si ta route a un accent, préfère la version *sans* accent côté Django
+    // et adapte ici si besoin.
+    fetch(`/api/cultes-agregees/?${params.toString()}`)
+      .then(r => { if(!r.ok) throw new Error('API non disponible'); return r.json(); })
+      .then(data => renderCultes(data))
+      .catch(() => renderCultes({labels:[], hommes:[], femmes:[], enfants:[]}));
+  }
+
+  // Listeners + init valeur par défaut
+  const monthInput = document.getElementById('monthInput');
+  if (monthInput && !monthInput.value) {
+    const now = new Date(); monthInput.value = now.toISOString().slice(0,7);
+  }
+  document.getElementById('periodSelect')?.addEventListener('change', fetchCultes);
+  document.getElementById('monthInput')?.addEventListener('change', fetchCultes);
+
+  // Premier rendu
+  fetchCultes();
+
+})();
+</script>
+{% endblock %}
+{% endblock %}

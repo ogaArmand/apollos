@@ -1,0 +1,309 @@
+{% extends 'base.html' %}
+{% block content %}
+  {% load static %}
+
+        <div class="dashboard-wrapper">
+            <div class="container-fluid dashboard-content">
+                <div class="row">
+                    <div class="col-xl-10">
+                  
+                        <div class="page-section" id="overview">
+                    
+                        
+                        <div class="row">
+                            <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            
+                                <div class="card">
+                                    <div class="card-body">
+                                        <h2>{{ form_title|default:"Formulaire" }}</h2>
+                                        <div class="form-group">
+                                            <form method="post" enctype="multipart/form-data">
+                                                {% csrf_token %}
+                                                {{ form.media }} 
+                                                {% if form.non_field_errors %}
+                                                <ul class="errorlist" style="color: red;">
+                                                    {% for error in form.non_field_errors %}
+                                                    <li>{{ error }}</li>
+                                                    {% endfor %}
+                                                </ul>
+                                                {% endif %}
+
+
+                                                {% for field in form %}
+                                                    <div class="form-group">
+                                                      {% if field.field.widget.input_type == "checkbox" %}
+                                                            <div class="form-check">
+                                                                {{ field }}
+                                                                {{ field.label_tag }}
+                                                            </div>
+                                                        {% else %}
+                                                            <div class="mb-3">
+                                                                {{ field.label_tag }}
+                                                                {{ field }}
+                                                            </div>
+                                                        {% endif %}
+                                                    {% if field.errors %}
+                                                        <ul class="errorlist" style="color: red;">
+                                                        {% for error in field.errors %}
+                                                            <li>{{ error }}</li>
+                                                        {% endfor %}
+                                                        </ul>
+                                                    {% endif %}
+                                                    </div>
+                                                {% endfor %}
+
+                                                <button type="submit" class="btn btn-primary">Enregistrer</button>
+                                                <a href="{{ cancel_url|default:'/' }}" class="btn btn-secondary">Annuler</a>
+                                                </form>
+
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                   
+                    </div>
+  
+                </div>
+            </div>
+
+            <div id="urlData" data-url-ajout="{% url 'membre_add' %}"></div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const cibleField = document.getElementById('id_cible');  
+    const montantField = document.getElementById('id_montant');
+    const typeField = document.getElementById('id_type_repartition');
+
+    function updateMontant() {
+        const pasteurId = cibleField.value;
+        if (!pasteurId) return;
+        fetch(`/ajax/montant_grade/?pasteur_id=${pasteurId}`)
+            .then(response => response.json())
+            .then(data => {
+                montantField.value = data.montant ?? '';
+            })
+            .catch(err => console.error("Erreur fetch:", err));
+    }
+
+    typeField.addEventListener('change', function() {
+        if (typeField.value === 'pasteur') {
+            cibleField.addEventListener('change', updateMontant);
+            // appel immédiat si une valeur est déjà présente
+            if (cibleField.value) {
+                updateMontant();
+            }
+        } else {
+            montantField.value = '';
+            cibleField.removeEventListener('change', updateMontant);
+        }
+    });
+
+    // si déjà sur "pasteur" au chargement de la page
+    if (typeField.value === 'pasteur') {
+        cibleField.addEventListener('change', updateMontant);
+        if (cibleField.value) {
+            updateMontant();
+        }
+    }
+});
+</script>
+
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const typeField = document.getElementById("id_type_repartition");
+    const cibleField = document.getElementById("id_cible");
+
+    typeField.addEventListener("change", function() {
+        const type = this.value;
+
+        fetch(`/ajax/get_cibles/?type=${type}`)
+        .then(response => response.json())
+        .then(data => {
+            cibleField.innerHTML = "";
+            data.forEach(item => {
+                const option = document.createElement("option");
+                option.value = item.id;
+                option.text = item.nom;  // adapte selon ton modèle
+                cibleField.appendChild(option);
+            });
+        });
+    });
+});
+</script>
+
+           <script>
+
+document.addEventListener('DOMContentLoaded', function() {
+  const membreField = document.getElementById('id_membre');
+  if (membreField) {
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.textContent = '+';
+    addBtn.className = 'btn btn-sm btn-outline-primary';
+    addBtn.style.marginLeft = '5px';
+
+    membreField.parentNode.insertBefore(addBtn, membreField.nextSibling);
+
+    // Récupérer l'URL d'ajout membre depuis l'attribut data
+    const urlContainer = document.getElementById('urlData');
+    const urlAjoutMembre = urlContainer.dataset.urlAjout;
+
+    addBtn.addEventListener('click', function() {
+      // Récupérer l'URL actuelle pour faire un retour après ajout
+      const currentUrl = window.location.href;
+      // Rediriger vers la page ajout membre avec un paramètre 'next' pour revenir ici après
+      window.location.href = `${urlAjoutMembre}?next=${encodeURIComponent(currentUrl)}`;
+    });
+  }
+});
+
+</script>
+
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const selectRencontre = document.getElementById("id_rencontre");
+    const montantPayeInput = document.getElementById("id_montant_paye");
+    const aPayeCheckbox = document.getElementById("id_a_paye");
+
+    // Préparer un mapping id->montant depuis une variable Django injectée ou un attribut data
+    const montantMap = {
+      {% for r in form.fields.rencontre.queryset %}
+        "{{ r.id }}": {{ r.montant_participation|default:"0" }},
+      {% endfor %}
+    };
+
+    function updateMontant() {
+      const selectedId = selectRencontre.value;
+      if (aPayeCheckbox.checked && montantMap[selectedId]) {
+        montantPayeInput.value = montantMap[selectedId];
+      } else {
+        montantPayeInput.value = 0;
+      }
+    }
+
+    selectRencontre.addEventListener("change", updateMontant);
+    aPayeCheckbox.addEventListener("change", updateMontant);
+
+    updateMontant();  // Initialisation
+  });
+</script>
+
+
+<script>
+    
+document.addEventListener('DOMContentLoaded', function () {
+  const selectMembre = document.querySelector('.select-membre');
+  const dateNaissanceInput = document.getElementById('id_date_naissance');
+
+  selectMembre.addEventListener('change', function () {
+    const membreId = this.value;
+
+    if (membreId) {
+      fetch(`/get_membre_info/?membre_id=${membreId}`)
+        .then(response => response.json())
+        .then(data => {
+          dateNaissanceInput.value = data.date_naissance || '';
+        })
+        .catch(error => {
+          console.error('Erreur fetch :', error);
+          dateNaissanceInput.value = '';
+        });
+    } else {
+      dateNaissanceInput.value = '';
+    }
+  });
+});
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const checkbox = document.getElementById('id_declare_cnps');
+    const cnpsWrapper = document.querySelector('.cnps-wrapper');
+    const cnpsInput = document.getElementById('id_numero_cnps');
+    const cnpsLabel = document.querySelector('label[for="id_numero_cnps"]');
+
+    function toggleCnpsField() {
+        if (checkbox.checked) {
+            cnpsInput.style.display = 'block';
+            cnpsLabel.style.display = 'block';
+        } else {
+            cnpsInput.style.display = 'none';
+            cnpsLabel.style.display = 'none';
+            cnpsInput.value = '';  // Optionnel : vider le champ si décoché
+        }
+    }
+
+    // Initialiser l'affichage au chargement
+    toggleCnpsField();
+
+    // Sur changement de l'état de la case
+    checkbox.addEventListener('change', toggleCnpsField);
+});
+</script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const regionSelect = document.getElementById("id_region");
+  const localiteSelect = document.getElementById("id_localite");
+
+  regionSelect.addEventListener("change", function () {
+    const regionId = this.value;
+    fetch(`/get_localites/?region=${regionId}`)
+      .then(response => response.json())
+      .then(data => {
+        localiteSelect.innerHTML = '';
+        data.forEach(localite => {
+          const option = document.createElement("option");
+          option.value = localite.id;
+          option.textContent = localite.nom;
+          localiteSelect.appendChild(option);
+        });
+      });
+  });
+});
+</script>
+
+
+<script>
+    $(document).ready(function () {
+        function toggleSuperviseurField() {
+            const selectedPasteurId = $('#id_pasteur').val();
+
+            if (selectedPasteurId) {
+                $.ajax({
+                    url: "/get_grade_pasteur/",  // Assure-toi que cette URL existe
+                    data: { membre_id: selectedPasteurId },
+                    success: function (data) {
+                        if (data.grade.toLowerCase() === 'étudiant') {
+                            $('#div_id_superviseur').show();  // adapte selon ton HTML
+                        } else {
+                            $('#div_id_superviseur').hide();
+                            $('#id_superviseur').val('');
+                        }
+                    }
+                });
+            } else {
+                $('#div_id_superviseur').hide();
+                $('#id_superviseur').val('');
+            }
+        }
+
+        toggleSuperviseurField();
+        $('#id_pasteur').change(function () {
+            toggleSuperviseurField();
+        });
+    });
+</script>
+
+
+
+
+
+{% endblock %}

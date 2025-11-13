@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% load custom_tags %}
+{% load static %}
+{% block content %}
+
+        <div class="dashboard-wrapper">
+            <div class="influence-finder">
+                <div class="container-fluid dashboard-content">
+
+                    <div class="row">
+                        <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                            <div class="page-header">
+                                <h3 class="mb-2">{{ model_name }} </h3>
+                                <div class="page-breadcrumb">
+                                    <nav aria-label="breadcrumb">
+                                        <ol class="breadcrumb">
+                                            <li class="breadcrumb-item"><a href="#" class="breadcrumb-link">Dashboard</a></li>
+                                            <li class="breadcrumb-item active" aria-current="page">{{ model_name }}</li>
+                                        </ol>
+                                    </nav>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                  
+                    <div class="row">
+                       
+                       <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12 mb-3">
+    <div class="card">
+        <div class="card-body">
+            <form method="get">
+                <div class="input-group">
+                    <input
+                        class="form-control form-control-lg"
+                        type="search"
+                        name="q"
+                        placeholder="Recherche..."
+                        aria-label="Recherche"
+                        value="{{ search_query }}"
+                    >
+                    <div class="input-group-append">
+                        <button class="btn btn-primary" type="submit">Recherche</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+                            <div class="col-xl-12 col-lg-8 col-md-8 col-sm-12 col-12">
+    {% for stageecole in stageecoles %}
+    <div class="card">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <!-- Col gauche : photo + infos principales -->
+                <div class="col-xl-9 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="user-avatar float-xl-left pr-4 float-none">
+                        <!-- <img
+                            src="{% if stageecole.photo %}{{ stageecole.photo.url }}{% else %}{% static 'images/default-avatar.jpg' %}{% endif %}"
+                            alt="Photo de {{ institut.nom }}"
+                            class="rounded-circle user-avatar-xl"
+                            style="height: 120px; width: 120px; object-fit: cover;"
+                        > -->
+                    </div>
+
+                    <div class="pl-xl-3">
+                        <!-- Nom -->
+                        <h2 class="font-24 m-b-10">
+                            {{ stageecole.pasteur.membre.nom|default:"Nom non renseigné" }}
+                        </h2>
+
+                        <div class="user-avatar-address text-muted">
+                          
+                            à effecuté un stage école 
+                            {% if stageecole.date_debut %}
+                                <p class="mb-1">
+                                    <i class="fa fa-calendar mr-2 text-primary"></i>
+                                    Du {{ stageecole.date_debut|date:"d/m/Y" }}
+                                </p>
+                            {% endif %}
+                            {% if stageecole.date_fin %}
+                                <p class="mb-1">
+                                    <i class="fa fa-calendar mr-2 text-primary"></i>
+                                    Du {{ stageecole.date_fin|date:"d/m/Y" }}
+                                </p>
+                            {% endif %}
+                  
+
+                            {% if stageecole.localite %}
+                                <p class="mb-1">
+                                    <i class="fa fa-map-marker-alt mr-2 text-primary"></i>
+                                    Localité du stage : {{ stageecole.localite }}
+                                </p>
+                            {% endif %}
+                            {% if stageecole.superviseur %}
+                                <p class="mb-1">
+                                    <i class="fa fa-user-tie mr-2 text-primary"></i>
+                                    Superviseur: {{ stageecole.superviseur }}
+                                </p>
+                            {% endif %}
+
+                            
+                        </div>
+
+                        
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-lg-12 col-md-12 col-sm-12 col-12">
+                    <div class="float-xl-right float-none mt-xl-0 mt-4">
+                        <div class="btn-group btn-group-sm float-xl-right float-none mt-xl-0 mt-4" role="group" aria-label="Actions">
+                           <a href="{% url 'stageecole_rapport' stageecole.id %}" class="btn btn-info"target="_blank">Télécharger le rapport</a>
+                            <a href="{% url 'rapportstage_list' stageecole.id %}" class="btn btn-primary">Enregistrer un rapport de stage</a>
+                            <a href="{% url change_url_name stageecole.id %}" class="btn btn-success">Modifier</a>
+                            <a href="{% url delete_url_name stageecole.id %}" class="btn btn-danger">Supprimer</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+ 
+        
+    </div>
+{% empty %}
+    <p>Aucun pasteur trouvé.</p>
+{% endfor %}
+
+                            </div>
+                           
+                        </div>
+                    </div>
+                  
+                </div>
+
+    {% endblock %}

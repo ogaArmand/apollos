@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="container-fluid">
+
+  <!-- En-tête -->
+  <div class="row mb-3">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+          <h3 class="mb-1">Tableau de bord financier</h3>
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+              <li class="breadcrumb-item"><a href="#">Tableau de bord financier</a></li>
+              <li class="breadcrumb-item active" aria-current="page">Administrateur</li>
+            </ol>
+          </nav>
+        </div>
+
+    <div class="text-muted">
+      Mois analysé :
+      {{ mois_reference_debut|date:"F Y" }}
+      (du {{ mois_reference_debut|date:"d/m/Y" }} au {{ mois_reference_fin_excl|date:"d/m/Y" }} exclus)
+      {% if eglise %} • Église : <strong>{{ eglise.nom }}</strong>{% endif %}
+      {% if assurance %} • Assurance : <strong>{{ assurance.libelle }}</strong>{% endif %}
+    </div>
+
+    <hr>
+      </div>
+    </div>
+  </div>
+
+
+  {# ---------- Tuiles (8 cartes) ---------- #}
+
+
+  <div class="row g-3">
+
+    {% url 'membre_list' as membre_list_url %}
+    {% url 'identificationpasteur_list' as pasteur_list_url %}
+    {% url 'identificationprestagiaire_list' as presta_list_url %}
+    {% url 'egliselocale_list' as egliselocale_list_url %}
+    {% url 'region_list' as region_list_url %}
+    {% url 'institut_list' as institut_list_url %}
+    {% url 'missionnaire_list' as missionnaire_list_url %}
+   
+
+    <!-- Fidèles enregistrés -->
+    <div class="col-6 col-md-3">
+      <div class="card text-white" style="background: linear-gradient(135deg,#164ca3,#3dbef1);">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-bold">
+              {% if membre_list_url %}
+                <a href="" class="stretched-link text-white text-decoration-none">Pasteurs ayant payé leur dîme</a>
+              {% else %}Pasteurs ayant payé leur dîme{% endif %}
+            </div>
+            <div class="fs-3"><strong>{{ nb_pasteurs_ok }}</strong> pasteur(s)</div>
+          </div>
+          <i class="fa fa-user-check fa-2x opacity-75"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pasteurs -->
+    <div class="col-6 col-md-3">
+      <div class="card text-white" style="background: linear-gradient(135deg,#e11d48,#ff7139);">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-bold">
+              {% if pasteur_list_url %}
+                <a href="" class="stretched-link text-white text-decoration-none">Pasteurs n’ayant pas payé leur dîme</a>
+              {% else %}Pasteurs n’ayant pas payé leur dîme{% endif %}
+            </div>
+            <div class="fs-3"><strong>{{ nb_pasteurs_ko }}</strong> pasteur(s)</div>
+          </div>
+          <i class="fa fa-user-tie fa-2x opacity-75"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prestagiaires -->
+    <div class="col-6 col-md-3">
+      <div class="card text-white" style="background: linear-gradient(135deg,#164ca3,#3dbef1);">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-bold">
+              {% if presta_list_url %}
+                <a href="" class="stretched-link text-white text-decoration-none">Assurés ayant payé</a>
+              {% else %}Assurés ayant payé{% endif %}
+            </div>
+            <div class="fs-3"><strong>{{ nb_assures_ok }}</strong> assuré(s)</div>
+          </div>
+          <i class="fa fa-id-badge fa-2x opacity-75"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Églises locales -->
+    <div class="col-6 col-md-3">
+      <div class="card text-white" style="background: linear-gradient(135deg,#e11d48,#ff7139);">
+        <div class="card-body d-flex justify-content-between align-items-center">
+          <div>
+            <div class="fw-bold">
+              {% if egliselocale_list_url %}
+                <a href="" class="stretched-link text-white text-decoration-none">Assurés n’ayant pas payé</a>
+              {% else %}Assurés n’ayant pas payé{% endif %}
+            </div>
+            <div class="fs-3"><strong>{{ nb_assures_ko }}</strong> assuré(s)</div>
+          </div>
+          <i class="fa fa-church fa-2x opacity-75"></i>
+        </div>
+      </div>
+    </div>
+
+
+  </div>
+
+
+</div>
+
+{# … après la rangée des 4 cartes … #}
+
+<div class="row g-3 mt-1">
+  <div class="col-12 col-md-6">
+    <div class="card h-100">
+      <div class="card-header">Dîme — Répartition</div>
+      <div class="card-body">
+        <canvas id="pieDime" height="200"></canvas>
+        <div class="mt-3 small text-muted">
+          Ayant payé : <strong>{{ nb_pasteurs_ok }}</strong> —
+          N’ayant pas payé : <strong>{{ nb_pasteurs_ko }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-md-6">
+    <div class="card h-100">
+      <div class="card-header">Assurance — Répartition</div>
+      <div class="card-body">
+        <canvas id="pieAssurance" height="200"></canvas>
+        <div class="mt-3 small text-muted">
+          Ayant payé : <strong>{{ nb_assures_ok }}</strong> —
+          N’ayant pas payé : <strong>{{ nb_assures_ko }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+{% block extra_js %}
+{{ chart_dime|json_script:"chart-dime" }}
+{{ chart_assurance|json_script:"chart-assurance" }}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    // Récupération des données envoyées par la vue (sécurisée via json_script)
+    const dime = JSON.parse(document.getElementById('chart-dime').textContent);
+    const assur = JSON.parse(document.getElementById('chart-assurance').textContent);
+
+    // Couleurs : on tente d’utiliser tes variables EEADCI, sinon fallback
+    const VAR = getComputedStyle(document.documentElement);
+    const COL_OK = (VAR.getPropertyValue('--eeadci-primary-600') || '#0c3aa6').trim();
+    const COL_KO = '#e11d48';  // rouge/rose
+    const BORDER = '#e5e7eb';
+
+    function makePie(canvasId, labels, data, percent){
+      const ctx = document.getElementById(canvasId);
+      if (!ctx) return;
+
+      // Évite le bug 0/0 : si tout est à 0, Chart.js ne sait pas dessiner
+      const safeData = (data[0] === 0 && data[1] === 0) ? [1, 0] : data;
+
+      new Chart(ctx, {
+        type: 'pie',
+        data: {
+          labels,
+          datasets: [{
+            data: safeData,
+            backgroundColor: [COL_OK, COL_KO],
+            borderColor: BORDER,
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { position: 'bottom' },
+            tooltip: {
+              callbacks: {
+                label: (item) => {
+                  const i = item.dataIndex;
+                  const v = data[i] ?? 0; // on affiche la vraie valeur, pas safeData
+                  const p = percent && percent[i] != null ? ` — ${percent[i]}%` : '';
+                  return `${labels[i]}: ${v}${p}`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    makePie('pieDime', dime.labels, dime.data, dime.percent);
+    makePie('pieAssurance', assur.labels, assur.data, assur.percent);
+  </script>
+
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% load mouvements_extras %}
+<div class="alert alert-light border d-flex flex-wrap gap-3 align-items-center mb-0">
+  <div><strong>Mouvement #{{ object.pk }}</strong></div>
+  <div class="text-muted">|</div>
+  <div><strong>Membre :</strong> {{ object.membre }}</div>
+  <div class="text-muted">|</div>
+  <div><strong>De :</strong> {{ object.eglise_source }}</div>
+  <div><strong>→</strong></div>
+  <div><strong>À :</strong> {{ object.eglise_destination }}</div>
+
+  <span class="badge ms-auto {{ object.type_mouvement|type_badge_class }}">
+    {{ object.get_type_mouvement_display }}
+  </span>
+  <span class="badge {{ object.statut|status_badge_class }}">
+    {{ object.get_statut_display }}
+  </span>
+  {% if object.effectue %}
+    <span class="badge bg-success-subtle text-success border border-success">
+      Effectué le {{ object.effectue_at|date:"d/m/Y H:i" }}
+    </span>
+  {% endif %}
+</div>

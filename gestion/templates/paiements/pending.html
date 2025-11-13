@@ -1,0 +1,21 @@
+<h3>Paiement en attente</h3>
+<p>Référence : <code>{{ p.reference }}</code></p>
+<p>Montant : <strong>{{ p.montant|floatformat:0 }}</strong> FCFA — Mode : {{ p.get_mode_display }}</p>
+
+<div id="status">Statut : {{ p.get_statut_display }}</div>
+
+<script>
+  (function(){
+    const url = "{% url 'paiement_status_api' ref=p.reference %}";
+    const refresh = () => fetch(url)
+      .then(r => r.json())
+      .then(data => {
+        if(!data.ok) return;
+        document.getElementById("status").innerText = "Statut : " + data.statut;
+        if (data.statut === "success") window.location.href = "{% url 'inscription_detail' pk=p.inscription_id %}";
+        if (data.statut === "failed")  alert("Le paiement a échoué. " + (data.message || ""));
+      });
+    setInterval(refresh, 3000);
+    refresh();
+  })();
+</script>

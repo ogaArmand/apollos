@@ -1,0 +1,337 @@
+{% comment %} Sidebar EEADCI (Bootstrap 5) {% endcomment %}
+
+
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="collapse" href="#m-finance" role="button" aria-expanded="false">
+        <i class="fas fa-file-alt"></i><span class="nav-label">Finances</span>
+      </a>
+      <div class="collapse" id="m-finance">
+        <ul class="nav flex-column ms-1">
+          {% url 'dashboard_finance' as finance_url %}
+          {% if finance_url %}<li class="nav-item"><a class="nav-link" href="{{ finance_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Dîmes et Assurances</span></a></li>{% endif %}
+        </ul>
+      </div>
+    </li>
+    {# ------------ Gestion ------------- #}
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="collapse" href="#m-gestion" role="button" aria-expanded="false">
+        <i class="fa fa-fw fa-rocket"></i><span class="nav-label">Gestion</span>
+      </a>
+      <div class="collapse" id="m-gestion">
+        <ul class="nav flex-column ms-1">
+
+          {% url 'eglisenationale_list' as eglisenat_url %}
+          {% if eglisenat_url %}<li class="nav-item"><a class="nav-link" href="{{ eglisenat_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Église nationale</span></a></li>{% endif %}
+
+          {% url 'egliselocale_list' as egliseloc_url %}
+          {% if egliseloc_url %}<li class="nav-item"><a class="nav-link" href="{{ egliseloc_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Églises locales</span></a></li>{% endif %}
+
+          {% url 'region_list' as region_url %}
+          {% if region_url %}<li class="nav-item"><a class="nav-link" href="{{ region_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Régions</span></a></li>{% endif %}
+
+          {% url 'localite_list' as localite_url %}
+          {% if localite_url %}<li class="nav-item"><a class="nav-link" href="{{ localite_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Localités</span></a></li>{% endif %}
+
+          {% url 'localisations_list' as loc_url %}
+          {% if loc_url %}<li class="nav-item"><a class="nav-link" href="{{ loc_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Localisation des églises</span></a></li>{% endif %}
+          
+          {% url 'culte_list' as cult_url %}
+          {% if loc_url %}<li class="nav-item"><a class="nav-link" href="{{ cult_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Suivi des cultes</span></a></li>{% endif %}
+
+
+          {# Gestion des membres #}
+          <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="collapse" href="#m-membres" role="button" aria-expanded="false">
+              <i class="fas fa-users"></i><span class="nav-label">Gestion des membres</span>
+            </a>
+            <div class="collapse" id="m-membres">
+              <ul class="nav flex-column ms-1">
+                {% url 'listeresponsabilite_list' as resp_url %}
+                {% if resp_url %}<li class="nav-item"><a class="nav-link" href="{{ resp_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Responsabilités</span></a></li>{% endif %}
+
+                {% url 'membre_list' as membre_url %}
+                {% if membre_url %}<li class="nav-item"><a class="nav-link" href="{{ membre_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Membres</span></a></li>{% endif %}
+
+                {% url 'mouvement_list' as mouv_url %}
+                {% if mouv_url %}<li class="nav-item"><a class="nav-link" href="{{ mouv_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Lettres de recommandation</span></a></li>{% endif %}
+                
+                {% url 'motifmouvement_list' as motifmouv_url %}
+                {% if motifmouv_url %}<li class="nav-item"><a class="nav-link" href="{{ motifmouv_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Motifs de mouvements</span></a></li>{% endif %}
+                
+                {% url 'cellule_list' as cell_url %}
+                {% if cell_url %}<li class="nav-item"><a class="nav-link" href="{{ cell_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Liste des Cellules</span></a></li>{% endif %}
+              </ul>
+            </div>
+          </li>
+
+          {# Personnel EEADCI #}
+          <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="collapse" href="#m-personnel" role="button" aria-expanded="false">
+              <i class="fas fa-id-badge"></i><span class="nav-label">Personnel EEADCI</span>
+            </a>
+            <div class="collapse" id="m-personnel">
+              <ul class="nav flex-column ms-1">
+                {% url 'personnel_eeadci_list' as pers_url %}
+                {% if pers_url %}<li class="nav-item"><a class="nav-link" href="{{ pers_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Personnel</span></a></li>{% endif %}
+
+                {% url 'document_list' as doc_url %}
+                {% if doc_url %}<li class="nav-item"><a class="nav-link" href="{{ doc_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Types de document</span></a></li>{% endif %}
+                
+                {% url 'service_eeadci_list' as service_url %}
+                {% if service_url %}<li class="nav-item"><a class="nav-link" href="{{ service_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Service EEADCI</span></a></li>{% endif %}
+                
+                {% url 'fonctionpersonnel_list' as fonction_url %}
+                {% if fonction_url %}<li class="nav-item"><a class="nav-link" href="{{ fonction_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Fonction du Personnel</span></a></li>{% endif %}
+                
+                {% url 'lieudetravail_list' as lieutravail_url %}
+                {% if lieutravail_url %}<li class="nav-item"><a class="nav-link" href="{{ lieutravail_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Lieu de travail</span></a></li>{% endif %}
+              </ul>
+            </div>
+          </li>
+
+          {# Patrimoine #}
+          <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="collapse" href="#m-patrimoine" role="button" aria-expanded="false">
+              <i class="fas fa-warehouse"></i><span class="nav-label">Patrimoine</span>
+            </a>
+            <div class="collapse" id="m-patrimoine">
+              <ul class="nav flex-column ms-1">
+                {% url 'patrimoine_list' as patr_url %}
+                {% if patr_url %}<li class="nav-item"><a class="nav-link" href="{{ patr_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Liste du patrimoine</span></a></li>{% endif %}
+                
+                {% url 'logementpasteur_list' as logement_url %}
+                {% if logement_url %}<li class="nav-item"><a class="nav-link" href="{{ logement_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Logements des pasteurs</span></a></li>{% endif %}
+
+                {% url 'typebien_list' as typebien_url %}
+                {% if typebien_url %}<li class="nav-item"><a class="nav-link" href="{{ typebien_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Types de biens</span></a></li>{% endif %}
+              </ul>
+            </div>
+          </li>
+
+          <!-- {% url 'pasteur_list' as pasteur_url %}
+          {% if pasteur_url %}<li class="nav-item"><a class="nav-link" href="{{ pasteur_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Pasteurs</span></a></li>{% endif %}
+
+          {% url 'prestagiaire_list' as presta_url %}
+          {% if presta_url %}<li class="nav-item"><a class="nav-link" href="{{ presta_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Prestagiaires</span></a></li>{% endif %} -->
+
+          {% url 'mespostes_list' as postes_url %}
+          {% if postes_url %}<li class="nav-item"><a class="nav-link" href="{{ postes_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Bureau national</span></a></li>{% endif %}
+
+          {% url 'listedepartement_list' as listdept_url %}
+          {% if listdept_url %}<li class="nav-item"><a class="nav-link" href="{{ listdept_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Département & comité</span></a></li>{% endif %}
+
+        </ul>
+      </div>
+    </li>
+
+    {# ------------ Journaux ------------- #}
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="collapse" href="#m-journaux" role="button" aria-expanded="false">
+        <i class="fas fa-file-alt"></i><span class="nav-label">Journaux nationaux</span>
+      </a>
+      <div class="collapse" id="m-journaux">
+        <ul class="nav flex-column ms-1">
+          {% url 'journal_list' as journal_url %}
+          {% if journal_url %}<li class="nav-item"><a class="nav-link" href="{{ journal_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Liste des journaux</span></a></li>{% endif %}
+        </ul>
+      </div>
+    </li>
+
+    {# ------------ Champ de mission ------------- #}
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="collapse" href="#m-mission" role="button" aria-expanded="false">
+        <i class="fas fa-flag"></i><span class="nav-label">Champs de mission</span>
+      </a>
+      <div class="collapse" id="m-mission">
+        <ul class="nav flex-column ms-1">
+          {% url 'ville_list' as ville_url %}
+          {% if ville_url %}<li class="nav-item"><a class="nav-link" href="{{ ville_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Champs de mission</span></a></li>{% endif %}
+
+          {% url 'eglisemissionnaire_list' as eglmiss_url %}
+          {% if eglmiss_url %}<li class="nav-item"><a class="nav-link" href="{{ eglmiss_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Églises missionnaires</span></a></li>{% endif %}
+
+          {% url 'missionnaire_list' as missionnaire_url %}
+          {% if missionnaire_url %}<li class="nav-item"><a class="nav-link" href="{{ missionnaire_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Pasteurs missionnaires</span></a></li>{% endif %}
+        </ul>
+      </div>
+    </li>
+
+    {# ------------ GEEAD ------------- #}
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="collapse" href="#m-geead" role="button" aria-expanded="false">
+        <i class="fas fa-school"></i><span class="nav-label">Gestion du GEEAD</span>
+      </a>
+      <div class="collapse" id="m-geead">
+        <ul class="nav flex-column ms-1">
+          {% url 'ecole_list' as ecole_url %}
+          {% if ecole_url %}<li class="nav-item"><a class="nav-link" href="{{ ecole_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Écoles</span></a></li>{% endif %}
+
+          {% url 'niveauetude_list' as niveau_url %}
+          {% if niveau_url %}<li class="nav-item"><a class="nav-link" href="{{ niveau_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Niveaux d’études</span></a></li>{% endif %}
+
+          {% url 'scolarite_list' as scolarite_url %}
+          {% if scolarite_url %}<li class="nav-item"><a class="nav-link" href="{{ scolarite_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">GEEADistes</span></a></li>{% endif %}
+        </ul>
+      </div>
+    </li>
+
+    {# ------------ Rencontres ------------- #}
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="collapse" href="#m-rencontres" role="button" aria-expanded="false">
+        <i class="fab fa-wpforms"></i><span class="nav-label">Rencontres</span>
+      </a>
+      <div class="collapse" id="m-rencontres">
+        <ul class="nav flex-column ms-1">
+          {% url 'rencontre_list' as rencontre_list_url %}
+          {% if rencontre_list_url %}<li class="nav-item"><a class="nav-link" href="{{ rencontre_list_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Conventions</span></a></li>{% endif %}
+
+          {% url 'inscription_list' as inscription_url %}
+          {% if inscription_url %}<li class="nav-item"><a class="nav-link" href="{{ inscription_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Inscription convention</span></a></li>{% endif %}
+
+          {% url 'participant_list' as participant_url %}
+          {% if participant_url %}<li class="nav-item"><a class="nav-link" href="{{ participant_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Badge conventionnaire</span></a></li>{% endif %}
+
+          {% url 'kit_list' as kit_url %}
+          {% if kit_url %}<li class="nav-item"><a class="nav-link" href="{{ kit_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Kit de convention</span></a></li>{% endif %}
+
+          {% url 'repartition_participation_list' as repart_url %}
+          {% if repart_url %}<li class="nav-item"><a class="nav-link" href="{{ repart_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Détails de paiement de Kit</span></a></li>{% endif %}
+        </ul>
+      </div>
+    </li>
+
+    <div class="nav-section">Finances</div>
+
+    {# ------------ Assurances ------------- #}
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="collapse" href="#m-assurances" role="button" aria-expanded="false">
+        <i class="fas fa-id-card"></i><span class="nav-label">Assurances et Mutuelles</span>
+      </a>
+      <div class="collapse" id="m-assurances">
+        <ul class="nav flex-column ms-1">
+          {% url 'assurance_list' as assurance_url %}
+          {% if assurance_url %}<li class="nav-item"><a class="nav-link" href="{{ assurance_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Liste des assurances et mutuelles</span></a></li>{% endif %}
+
+          {% url 'assure_list' as assure_url %}
+          {% if assure_url %}<li class="nav-item"><a class="nav-link" href="{{ assure_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Liste des assurés</span></a></li>{% endif %}
+
+          {% url 'paiement_assure_list' as payass_url %}
+          {% if payass_url %}<li class="nav-item"><a class="nav-link" href="{{ payass_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Liste des paiements</span></a></li>{% endif %}
+        </ul>
+      </div>
+    </li>
+
+    {# ------------ Versements ------------- #}
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="collapse" href="#m-versements" role="button" aria-expanded="false">
+        <i class="fas fa-inbox"></i><span class="nav-label">Versements</span>
+      </a>
+      <div class="collapse" id="m-versements">
+        <ul class="nav flex-column ms-1">
+          {% url 'dime_list' as dime_url %}
+          {% if dime_url %}<li class="nav-item"><a class="nav-link" href="{{ dime_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Dîme des pasteurs</span></a></li>{% endif %}
+         
+          {% url 'quote_part_list' as quote_url %}
+          {% if quote_url %}<li class="nav-item"><a class="nav-link" href="{{ quote_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Quote-part</span></a></li>{% endif %}
+
+          {% url 'amadci_list' as amadci_url %}
+          {% if amadci_url %}<li class="nav-item"><a class="nav-link" href="{{ amadci_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">AMADCI</span></a></li>{% endif %}
+
+          {% url 'cnet_list' as cnet_url %}
+          {% if cnet_url %}<li class="nav-item"><a class="nav-link" href="{{ cnet_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">CNET</span></a></li>{% endif %}
+          
+          {% url 'cotisation_list' as cotis_url %}
+          {% if cotis_url %}<li class="nav-item"><a class="nav-link" href="{{ cotis_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Cotisation obsèques</span></a></li>{% endif %}
+
+          {% url 'versementprojet_list' as versproj_url %}
+          {% if versproj_url %}<li class="nav-item"><a class="nav-link" href="{{ versproj_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Versements projets</span></a></li>{% endif %}
+        </ul>
+      </div>
+    </li>
+
+    {# ------------ Projets ------------- #}
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="collapse" href="#m-projets" role="button" aria-expanded="false">
+        <i class="fas fa-columns"></i><span class="nav-label">Projets</span>
+      </a>
+      <div class="collapse" id="m-projets">
+        <ul class="nav flex-column ms-1">
+          {% url 'projet_list' as projet_url %}
+          {% if projet_url %}<li class="nav-item"><a class="nav-link" href="{{ projet_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Projet d'investissement</span></a></li>{% endif %}
+
+          {% url 'repartition_list' as repartition_url %}
+          {% if repartition_url %}<li class="nav-item"><a class="nav-link" href="{{ repartition_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Répartition</span></a></li>{% endif %}
+
+          {% url 'montantgrade_list' as montantgrade_url %}
+          {% if montantgrade_url %}<li class="nav-item"><a class="nav-link" href="{{ montantgrade_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Montant par grade</span></a></li>{% endif %}
+        </ul>
+      </div>
+    </li>
+
+    {# ------------ Cartes ------------- #}
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="collapse" href="#m-maps" role="button" aria-expanded="false">
+        <i class="fas fa-map-marker-alt"></i><span class="nav-label">Cartes</span>
+      </a>
+      <div class="collapse" id="m-maps">
+        <ul class="nav flex-column ms-1">
+          {% url 'carte_eglises' as map_eglise_url %}
+          {% if map_eglise_url %}<li class="nav-item"><a class="nav-link" href="{{ map_eglise_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">EEADCI (géographique)</span></a></li>{% endif %}
+        </ul>
+      </div>
+    </li>
+
+    {# ------------ Dossier pasteurs ------------- #}
+    <li class="nav-item">
+      <a class="nav-link" data-bs-toggle="collapse" href="#m-dossiers" role="button" aria-expanded="false">
+        <i class="fas fa-folder"></i><span class="nav-label">Dossier pasteurs</span>
+      </a>
+      <div class="collapse" id="m-dossiers">
+        <ul class="nav flex-column ms-1">
+          {% url 'affectation_list' as affect_url %}
+          {% if affect_url %}<li class="nav-item"><a class="nav-link" href="{{ affect_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Affectations</span></a></li>{% endif %}
+
+          {% url 'graduation_list' as grad_url %}
+          {% if grad_url %}<li class="nav-item"><a class="nav-link" href="{{ grad_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Graduations</span></a></li>{% endif %}
+
+          <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="collapse" href="#m-identite-pasteur" role="button" aria-expanded="false">
+              <i class="fas fa-id-card"></i><span class="nav-label">Identité des pasteurs</span>
+            </a>
+            <div class="collapse" id="m-identite-pasteur">
+              <ul class="nav flex-column ms-1">
+                {% url 'identificationpasteur_list' as idp_url %}
+                {% if idp_url %}<li class="nav-item"><a class="nav-link" href="{{ idp_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Identification</span></a></li>{% endif %}
+
+                {% url 'epousepasteur_list' as epouse_url %}
+                {% if epouse_url %}<li class="nav-item"><a class="nav-link" href="{{ epouse_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Épouses</span></a></li>{% endif %}
+
+                {% url 'enfant_list' as enfant_url %}
+                {% if enfant_url %}<li class="nav-item"><a class="nav-link" href="{{ enfant_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Enfants</span></a></li>{% endif %}
+              </ul>
+            </div>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="collapse" href="#m-identite-presta" role="button" aria-expanded="false">
+              <i class="fas fa-id-card-alt"></i><span class="nav-label">Identité du prestagiaire</span>
+            </a>
+            <div class="collapse" id="m-identite-presta">
+              <ul class="nav flex-column ms-1">
+                {% url 'identificationprestagiaire_list' as idpresta_url %}
+                {% if idpresta_url %}<li class="nav-item"><a class="nav-link" href="{{ idpresta_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Identification</span></a></li>{% endif %}
+                {# Pas d’URL fournie pour "Famille du prestagiaire" dans ton code #}
+              </ul>
+            </div>
+          </li>
+
+          {% url 'grade_list' as grade_url %}
+          {% if grade_url %}<li class="nav-item"><a class="nav-link" href="{{ grade_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Liste des grades</span></a></li>{% endif %}
+
+          {% url 'institut_list' as institut_url %}
+          {% if institut_url %}<li class="nav-item"><a class="nav-link" href="{{ institut_url }}"><i class="fas fa-angle-right"></i><span class="nav-label">Instituts</span></a></li>{% endif %}
+        </ul>
+      </div>
+    </li>
+
+

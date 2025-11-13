@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% load custom_tags %}
+{% load static %}
+{% block content %}
+
+<div class="container-fluid">
+
+  <!-- Header -->
+  <div class="row mb-3">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h3 class="mb-1">{{ model_name }}</h3>
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+              <li class="breadcrumb-item"><a href="#" class="text-decoration-none">Dashboard</a></li>
+              <li class="breadcrumb-item active" aria-current="page">{{ model_name }}</li>
+            </ol>
+          </nav>
+        </div>
+        <a href="{% url add_url_name %}" class="btn btn-primary px-3">
+          <i class="fas fa-plus me-2"></i>Nouveau missionnaire
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recherche -->
+  <div class="row mb-3">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body">
+          <form method="get" class="w-100">
+            <div class="input-group input-group-lg">
+              <input
+                class="form-control"
+                type="search"
+                name="q"
+                placeholder="Rechercher un membre…"
+                value="{{ request.GET.q|default:'' }}"
+                aria-label="Recherche"
+              >
+              <button class="btn btn-primary" type="submit">
+                <i class="fas fa-search me-1"></i> Rechercher
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Liste des membres -->
+  <div class="row g-3">
+    <div class="col-12">
+
+      {% for membre in object_list %}
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div class="row align-items-center gy-3">
+
+            <!-- Col gauche : photo + infos -->
+            <div class="col-xl-9 col-lg-8 col-md-12">
+              <div class="d-flex align-items-start">
+                <!-- Avatar -->
+                <div class="me-3">
+                  <img
+                    src="{% if membre.photo %}{{ membre.photo.url }}{% else %}{% static 'images/default-avatar.jpg' %}{% endif %}"
+                    alt=""
+                    class="rounded-circle border"
+                    style="height: 96px; width: 96px; object-fit: cover;"
+                  >
+                </div>
+
+                <!-- Infos -->
+                <div class="flex-grow-1">
+                  <!-- Nom -->
+                  <h5 class="mb-1">{{ membre.nom|default:"Nom non renseigné" }}</h5>
+
+                  <!-- Statut / grade -->
+                  {% if membre.grade %}
+                  <p class="mb-2 text-muted">
+                    <i class="fa fa-id-badge me-2 text-primary"></i>{{ membre.grade.grade }}
+                  </p>
+                  {% endif %}
+
+                  <!-- Localisation / Naissance / Pièce -->
+                  <div class="text-muted small">
+                    {% if membre.domicile %}
+                      <div class="mb-1"><i class="fa fa-map-marker-alt me-2 text-primary"></i>{{ membre.domicile }}</div>
+                    {% endif %}
+                    {% if membre.date_naissance %}
+                      <div class="mb-1"><i class="fa fa-calendar me-2 text-primary"></i>Né(e) le {{ membre.date_naissance|date:"d/m/Y" }}</div>
+                    {% endif %}
+                    {% if membre.numero_cni_passeport %}
+                      <div class="mb-1"><i class="fa fa-id-card me-2 text-primary"></i>{{ membre.numero_cni_passeport }}</div>
+                    {% endif %}
+                  </div>
+
+                  <!-- Badges -->
+                  <div class="mt-3 d-flex flex-wrap gap-2">
+                    {% if membre.cible %}
+                      <span class="badge rounded-pill text-bg-light border">
+                        <i class="fa fa-church me-1"></i> Église : {{ membre.cible }}
+                      </span>
+                    {% endif %}
+
+                    {% for personnel in membre.personnel_eeadci_set.all %}
+                      <span class="badge rounded-pill text-bg-light border">
+                        <i class="fa fa-briefcase me-1"></i> {{ personnel.service }}
+                      </span>
+                      <span class="badge rounded-pill text-bg-light border">
+                        <i class="fa fa-user-tie me-1"></i> {{ personnel.fonction }}
+                      </span>
+                    {% endfor %}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Col droite : actions -->
+            <div class="col-xl-3 col-lg-4 col-md-12">
+              <div class="d-flex d-lg-block justify-content-start gap-2 text-nowrap">
+            
+                <a href="{% url change_url_name membre.id %}" class="btn btn-sm btn-primary">
+                  <i class="fas fa-pen me-1"></i> Modifier
+                </a>
+                <a href="{% url delete_url_name membre.id %}" class="btn btn-sm btn-outline-danger">
+                  <i class="fas fa-trash me-1"></i> Supprimer
+                </a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Contact -->
+        {% if membre.telephone or membre.contact1 or membre.email %}
+        <div class="card-footer bg-white">
+          <div class="d-flex flex-wrap gap-3 small">
+            {% if membre.telephone or membre.contact1 %}
+              <div><i class="fa fa-phone me-2"></i>{{ membre.telephone|default:membre.contact1 }}</div>
+            {% endif %}
+            {% if membre.email %}
+              <div><i class="fa fa-envelope me-2"></i>{{ membre.email }}</div>
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+      {% empty %}
+        <div class="alert alert-light border text-center">
+          <i class="fas fa-info-circle me-2"></i> Aucun membre trouvé.
+        </div>
+      {% endfor %}
+
+    </div>
+  </div>
+
+  <!-- {# TODO : Pagination si nécessaire
+  <div class="row mt-3">
+    <div class="col-12">
+      <nav aria-label="Pagination">
+        <ul class="pagination pagination-sm justify-content-center">
+          ...
+        </ul>
+      </nav>
+    </div>
+  </div>
+  #} -->
+
+</div>
+
+{% endblock %}

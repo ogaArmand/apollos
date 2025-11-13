@@ -1,0 +1,96 @@
+
+{% extends "base.html" %}
+{% load custom_tags %}
+{% load static %}
+{% block content %}
+
+        <div class="dashboard-wrapper">
+            <div class="container-fluid dashboard-content">
+                               <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="page-header">
+                            <h2 class="pageheader-title"></h2>
+                            
+                            <div class="page-breadcrumb">
+                                <nav aria-label="breadcrumb">
+                                    <ol class="breadcrumb">
+                                        <li class="breadcrumb-item"><a href="#" class="breadcrumb-link">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page">{{ model_name }}</li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+<div class="row">
+    {% for inscription in object_list %}
+        <div class="col-lg-4 col-md-6 col-sm-12 mb-4">
+            <div class="card shadow-lg border-0 rounded-4 overflow-hidden" style="background: linear-gradient(135deg, #0d47a1, #1976d2); color: white; min-height: 250px;">
+
+                <!-- Bande supérieure avec les deux logos -->
+                <div class="p-3 d-flex justify-content-between align-items-center" style="background: rgba(255,255,255,0.1);">
+                    <!-- Logo de la rencontre -->
+                    {% if inscription.rencontre.logo %}
+                        <img src="{{ inscription.rencontre.logo.url }}" 
+                             alt="Logo rencontre" 
+                             style="width: 50px; height: 50px; object-fit: contain;">
+                    {% else %}
+                        <img src="{% static 'images/default-avatar.jpg' %}" 
+                             alt="Logo rencontre" 
+                             style="width: 50px; height: 50px; object-fit: contain;">
+                    {% endif %}
+
+                    <!-- Nom de la rencontre -->
+                    <div class="text-center">
+                        <h6 class="fw-bold mb-0 text-uppercase" style="color: aqua;">{{ inscription.rencontre.type }}</h6>
+                        <small>{{ inscription.rencontre.nom }}</small>
+                    </div>
+
+                    <!-- Logo EEADCI -->
+                    {% if inscription.membre.eglise.logo %}
+                        <img src="{% static 'img/logoad.png' %}" 
+                             alt="Logo EEADCI" 
+                             style="width: 50px; height: 50px; object-fit: contain;">
+                    {% endif %}
+                </div>
+
+                <!-- Corps du badge -->
+                <div class="px-3 pb-3 pt-3">
+                    <div class="d-flex align-items-center">
+                        <!-- Photo du participant -->
+                        <!-- <img src="{% if inscription.membre.photo %}{{ inscription.membre.photo.url }}{% else %}{% static 'images/default-avatar.jpg' %}{% endif %}" 
+                             alt="{{ inscription.membre.nom }}"
+                             class="rounded-circle border border-light"
+                             style="width: 70px; height: 70px; object-fit: cover;"> -->
+
+                        <!-- Infos principales -->
+                        <div class="ms-3">
+                            <h5 class="mb-1" style="color: burlywood;">{{ inscription.membre.nom }}</h5>
+                            <small class="d-block">{{ inscription.membre.eglise.nom|title }}</small>
+                            <small><i class="bi bi-telephone-fill"></i> {{ inscription.membre.contact1 }}</small>
+                        </div>
+                    </div>
+
+                    <!-- Localisation -->
+                    <p class="mt-3 mb-0"><i class="bi bi-geo-alt-fill"></i> {{ inscription.membre.domicile }}</p>
+                </div>
+
+                <!-- Footer façon carte bancaire -->
+                <div class="card-footer border-0 bg-transparent d-flex justify-content-between" style="background: rgba(255, 255, 255, 0.15);">
+                    <small>Code: <strong>{{ inscription.membre.id }}{{ inscription.id }}</strong></small>
+                    <small>{{ inscription.date_creation|date:"d/m/Y" }}</small>
+                    <div>
+                        <img src="data:image/png;base64,{{ inscription.qr_code_base64 }}" alt="QR Code" style="width:50px;height:50px;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-muted">Aucune inscription trouvée.</p>
+    {% endfor %}
+</div>
+
+
+
+            </div>
+                 {% endblock %}

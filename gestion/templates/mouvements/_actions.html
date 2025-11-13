@@ -1,0 +1,48 @@
+{# Attends dans le contexte: object, can_emettre, can_accuser, can_annuler, can_rejeter, can_demander_transfert, can_valider_demande #}
+<div class="d-flex flex-wrap gap-2 mt-4">
+  {% if can_accuser %}
+    <form method="post" action="{% url 'mouvement_accuser' object.pk %}" onsubmit="return confirm('Confirmer l’accusé de réception ?');">
+      {% csrf_token %}
+      <input type="hidden" name="confirmer" value="on">
+      <button class="btn btn-success" title="Confirmer l’arrivée">
+        <i class="fas fa-envelope-open-text me-1"></i> Accuser réception
+      </button>
+    </form>
+  {% endif %}
+
+  {% if can_emettre %}
+    <a class="btn btn-primary" href="{% url 'mouvement_emettre' object.pk %}">
+      <i class="fas fa-paper-plane me-1"></i> Émettre / modifier la recommandation
+    </a>
+  {% endif %}
+
+  {% if can_annuler %}
+    <form method="post" action="{% url 'mouvement_annuler' object.pk %}" onsubmit="return confirm('Annuler ce mouvement ?');">
+      {% csrf_token %}
+      <button class="btn btn-warning text-dark">
+        <i class="fas fa-ban me-1"></i> Annuler
+      </button>
+    </form>
+  {% endif %}
+
+  {% if can_rejeter %}
+    <form method="post" action="{% url 'mouvement_rejeter' object.pk %}" onsubmit="return confirm('Rejeter ce mouvement ?');">
+      {% csrf_token %}
+      <button class="btn btn-danger">
+        <i class="fas fa-times-circle me-1"></i> Rejeter
+      </button>
+    </form>
+  {% endif %}
+
+  {% if can_demander_transfert %}
+    <a class="btn btn-outline-primary" href="{% url 'mouvement_demander_transfert' object.pk %}">
+      <i class="fas fa-random me-1"></i> Demander transfert (autre église)
+    </a>
+  {% endif %}
+
+  {% if can_valider_demande %}
+    <a class="btn btn-outline-success" href="{% url 'mouvement_valider_demande' object.pk %}">
+      <i class="fas fa-check me-1"></i> Valider demande de transfert
+    </a>
+  {% endif %}
+</div>

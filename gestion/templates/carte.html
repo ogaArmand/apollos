@@ -1,0 +1,49 @@
+<!-- templates/myapp/carte.html -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Carte Côte d'Ivoire</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <style>
+        #map { height: 90vh; }
+    </style>
+</head>
+<body>
+    <h1>Carte du découpage administratif de la Côte d'Ivoire</h1>
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        var map = L.map('map').setView([7.5, -5.5], 7); // centrage Côte d’Ivoire
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        var geojsonData = {{ geojson_data|safe }};
+
+        function style(feature) {
+            return {
+                fillColor: '#2a9d8f',
+                weight: 2,
+                opacity: 1,
+                color: 'white',
+                fillOpacity: 0.7
+            };
+        }
+
+        function onEachFeature(feature, layer) {
+            if (feature.properties && feature.properties.nom) {
+                layer.bindPopup(feature.properties.nom + " (" + feature.properties.type + ")");
+            }
+        }
+
+        L.geoJSON(geojsonData, {
+            style: style,
+            onEachFeature: onEachFeature
+        }).addTo(map);
+    </script>
+</body>
+</html>

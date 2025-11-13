@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% load mouvements_extras %}
+{% block content %}
+
+<div class="dashboard-wrapper">
+  <div class="container-fluid dashboard-content">
+
+    <!-- Header -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="page-header d-flex justify-content-between align-items-center">
+          <div>
+            <h3 class="mb-1">Mouvements</h3>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="#" class="breadcrumb-link">Mouvements</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Liste</li>
+              </ol>
+            </nav>
+          </div>
+          <div class="d-flex gap-2">
+            <a class="btn btn-primary" href="{% url 'mouvement_create' %}">
+              <i class="fas fa-plus"></i> Nouveau
+            </a>
+            <a class="btn btn-outline-primary" href="{% url 'mouvement_search' %}">
+              <i class="fas fa-search"></i> Rechercher
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filtres -->
+    <div class="row mb-3">
+      <div class="col-auto">
+        <a class="btn btn-outline-secondary {% if request.GET.box == 'accuser' %}active{% endif %}" href="?box=accuser">
+          <i class="fas fa-inbox"></i> À accuser
+        </a>
+      </div>
+      <div class="col-auto">
+        <a class="btn btn-outline-secondary {% if request.GET.box == 'sortants' %}active{% endif %}" href="?box=sortants">
+          <i class="fas fa-share-square"></i> Sortants en attente
+        </a>
+      </div>
+    </div>
+
+    <!-- Tableau -->
+    <div class="card shadow-sm rounded-3">
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover table-striped mb-0 align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Membre</th>
+                <th>Source</th>
+                <th>Destination</th>
+                <th>Type</th>
+                <th>Statut</th>
+                <th class="text-center">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for m in object_list %}
+                <tr>
+                  <td>{{ m.membre }}</td>
+                  <td>{{ m.eglise_source }}</td>
+                  <td>{{ m.eglise_destination }}</td>
+                  <td>
+                    <span class="badge {{ m.type_mouvement|type_badge_class }}">{{ m.get_type_mouvement_display }}</span>
+                  </td>
+                  <td>
+                    <span class="badge {{ m.statut|status_badge_class }}">{{ m.get_statut_display }}</span>
+                  </td>
+                  <td class="text-center">
+                    <a href="{% url 'mouvement_detail' m.pk %}" class="btn btn-sm btn-outline-primary">
+                      <i class="fas fa-eye"></i> Détails
+                    </a>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="6" class="text-center py-4 text-muted">
+                    <i class="fas fa-info-circle"></i> Aucun mouvement trouvé.
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        {# Pagination simple #}
+        {% if is_paginated %}
+          <div class="p-3 border-top d-flex justify-content-between align-items-center">
+            <div class="small text-muted">
+              Page {{ page_obj.number }} / {{ paginator.num_pages }}
+            </div>
+            <div class="btn-group">
+              {% if page_obj.has_previous %}
+                <a class="btn btn-outline-secondary btn-sm" href="?page={{ page_obj.previous_page_number }}{% if request.GET.box %}&box={{ request.GET.box }}{% endif %}">&laquo;</a>
+              {% else %}
+                <button class="btn btn-outline-secondary btn-sm" disabled>&laquo;</button>
+              {% endif %}
+              {% if page_obj.has_next %}
+                <a class="btn btn-outline-secondary btn-sm" href="?page={{ page_obj.next_page_number }}{% if request.GET.box %}&box={{ request.GET.box }}{% endif %}">&raquo;</a>
+              {% else %}
+                <button class="btn btn-outline-secondary btn-sm" disabled>&raquo;</button>
+              {% endif %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

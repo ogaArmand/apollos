@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load widget_tweaks %}
+{% block content %}
+
+<div class="dashboard-wrapper">
+  <div class="container-fluid dashboard-content">
+
+    <div class="row mb-4">
+      <div class="col-12 d-flex justify-content-between align-items-center">
+        <h3 class="mb-0">{{ title }}</h3>
+        <a href="{% url 'mouvement_detail' object.pk %}" class="btn btn-outline-secondary">
+          <i class="fas fa-arrow-left me-1"></i> Retour
+        </a>
+      </div>
+    </div>
+
+    <div class="row justify-content-center">
+      <div class="col-xl-8 col-lg-9 col-md-11">
+        <div class="card shadow-sm rounded-3">
+          <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-random me-2"></i> Demander un transfert</h5>
+          </div>
+          <div class="card-body">
+            <div class="alert alert-light border">
+              <strong>Mouvement #{{ object.pk }}</strong> — Membre : {{ object.membre }}<br>
+              Source : {{ object.eglise_source }} → Destination actuelle : {{ object.eglise_destination }}
+            </div>
+
+            <form method="post" novalidate>
+              {% csrf_token %}
+              <div class="mb-3">
+                <label class="form-label">Nouvelle église (destinataire souhaitée)</label>
+                {{ form.nouvelle_eglise|add_class:"form-select" }}
+                {% if form.nouvelle_eglise.errors %}<div class="text-danger small">{{ form.nouvelle_eglise.errors }}</div>{% endif %}
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Motif (optionnel)</label>
+                {{ form.motif|add_class:"form-control"|attr:"rows:4" }}
+                {% if form.motif.errors %}<div class="text-danger small">{{ form.motif.errors }}</div>{% endif %}
+              </div>
+
+              <div class="d-flex justify-content-end gap-2">
+                <a class="btn btn-light" href="{% url 'mouvement_detail' object.pk %}">Annuler</a>
+                <button type="submit" class="btn btn-primary">
+                  <i class="fas fa-paper-plane me-1"></i> Envoyer la demande
+                </button>
+              </div>
+            </form>
+          </div>
+          <div class="card-footer bg-light">
+            <small class="text-muted">
+              La demande sera transmise à l’église <strong>source</strong> pour validation.
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

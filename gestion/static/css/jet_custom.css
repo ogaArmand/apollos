@@ -1,0 +1,27 @@
+/* Rendre le texte plus lisible */
+body, .module caption, .grp-module h2 {
+    color: #000 !important;  /* texte noir */
+}
+
+/* Changer le fond des entêtes */
+.grp-header, .grp-module, .grp-changelist-results thead {
+    background-color: #f5f5f5 !important;
+}
+
+/* Mettre les liens visibles */
+a {
+    color: #85baf2 !important;
+}
+
+/* Boutons d'action */
+.button, input[type="submit"] {
+    background-color: #0055aa !important;
+    color: white !important;
+    border: none;
+}
+
+/* Éviter fond trop sombre */
+#header, .grp-module caption {
+    background-color: #dbeaff !important;
+    color: #000 !important;
+}

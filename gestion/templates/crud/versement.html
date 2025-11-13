@@ -1,0 +1,224 @@
+{% load static %}
+{% load widget_tweaks %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Versements — Mobile</title>
+
+  <!-- Bootstrap CSS (local) -->
+  <link rel="stylesheet" href="{% static 'assets/vendor/bootstrap/css/bootstrap.min.css' %}">
+
+  <!-- FontAwesome (local) -->
+  <link rel="stylesheet" href="{% static 'assets/vendor/fonts/fontawesome/css/fontawesome-all.css' %}">
+
+  <style>
+    :root{
+      --accent: #0d6efd;
+      --muted: #6c757d;
+      --bg: #ffffff;
+      --surface: #f8f9fa;
+    }
+
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: var(--surface);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    .app {
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+    }
+
+    /* Header (sticky) */
+    header.app-header {
+      background: linear-gradient(90deg,var(--accent), #0056b3);
+      color:#fff;
+      padding:0.9rem 1rem;
+      display:flex;
+      align-items:center;
+      gap:0.75rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+      position:sticky;
+      top:0;
+      z-index:20;
+    }
+    header.app-header .title { font-size:1.05rem; font-weight:700; }
+    header.app-header .sub { font-size:0.85rem; opacity:0.9; }
+
+    /* Content area scrollable */
+    .content {
+      flex:1 1 auto;
+      overflow-y:auto;
+      padding:1rem;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Button list: big tappable items */
+    .btn-entry {
+      display:flex;
+      gap:0.75rem;
+      align-items:center;
+      padding:0.9rem 0.9rem;
+      width:100%;
+      background: #fff;
+      border-radius:0.75rem;
+      box-shadow: 0 6px 18px rgba(15,23,42,0.06);
+      border:1px solid rgba(0,0,0,0.04);
+      text-align:left;
+      color:#111;
+      text-decoration:none;
+    }
+    .btn-entry .icon {
+      width:44px;
+      height:44px;
+      border-radius:10px;
+      background:linear-gradient(180deg,var(--accent), #0056b3);
+      color:#fff;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      font-size:18px;
+      flex:0 0 44px;
+    }
+    .btn-entry .meta {
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+    }
+    .btn-entry .meta .label { font-weight:700; font-size:1rem; }
+    .btn-entry .meta .hint { font-size:0.85rem; color:var(--muted); }
+
+    .list-gap { display:flex; flex-direction:column; gap:0.75rem; margin-bottom:1.5rem; }
+
+    /* Small screen tweaks */
+    @media (max-width:420px){
+      .btn-entry { padding:0.8rem; }
+      .btn-entry .icon { width:40px; height:40px; font-size:16px; }
+      header.app-header { padding:0.7rem 0.9rem; }
+    }
+
+    /* Footer actions */
+    footer.app-footer {
+      padding:0.6rem 1rem;
+      background:transparent;
+      display:flex;
+      gap:0.5rem;
+      justify-content:center;
+      align-items:center;
+      border-top:1px solid rgba(0,0,0,0.03);
+    }
+    .small-muted { font-size:0.85rem; color:var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="app" id="appRoot">
+    <header class="app-header" role="banner">
+      <button class="btn btn-sm btn-light" onclick="history.back()" aria-label="Retour">
+        ←
+      </button>
+      <div>
+        <div class="title">Versements</div>
+        <div class="sub">Sélectionnez une opération</div>
+      </div>
+    </header>
+
+    <main class="content" role="main" aria-labelledby="list-title">
+      <h2 id="list-title" class="visually-hidden">Versements</h2>
+
+      <div class="list-gap">
+        {# Dîme des pasteurs #}
+        {% url 'dime_create' as dime_url %}
+        {% if dime_url %}
+          <a class="btn-entry" href="{{ dime_url }}">
+            <span class="icon"><i class="fas fa-hand-holding-usd" aria-hidden="true"></i></span>
+            <span class="meta">
+              <span class="label">Dîme des pasteurs</span>
+              <span class="hint">Enregistrer / consulter les dîmes</span>
+            </span>
+          </a>
+        {% endif %}
+
+        {# Quote-part #}
+        {% url 'quote_part_create' as quote_url %}
+        {% if quote_url %}
+          <a class="btn-entry" href="{{ quote_url }}">
+            <span class="icon"><i class="fas fa-piggy-bank" aria-hidden="true"></i></span>
+            <span class="meta">
+              <span class="label">Quote-part</span>
+              <span class="hint">Gestion des quotes-parts</span>
+            </span>
+          </a>
+        {% endif %}
+
+        {# AMADCI #}
+        {% url 'amadci_create' as amadci_url %}
+        {% if amadci_url %}
+          <a class="btn-entry" href="{{ amadci_url }}">
+            <span class="icon"><i class="fas fa-handshake" aria-hidden="true"></i></span>
+            <span class="meta">
+              <span class="label">AMADCI</span>
+              <span class="hint">Contributions AMADCI</span>
+            </span>
+          </a>
+        {% endif %}
+
+        {# CNET #}
+        {% url 'cnet_create' as cnet_url %}
+        {% if cnet_url %}
+          <a class="btn-entry" href="{{ cnet_url }}">
+            <span class="icon"><i class="fas fa-network-wired" aria-hidden="true"></i></span>
+            <span class="meta">
+              <span class="label">CNET</span>
+              <span class="hint">CNET et flux associés</span>
+            </span>
+          </a>
+        {% endif %}
+
+        {# Cotisation obsèques #}
+        {% url 'cotisation_create' as cotis_url %}
+        {% if cotis_url %}
+          <a class="btn-entry" href="{{ cotis_url }}">
+            <span class="icon"><i class="fas fa-heart" aria-hidden="true"></i></span>
+            <span class="meta">
+              <span class="label">Cotisation obsèques</span>
+              <span class="hint">Gestion des cotisations obsèques</span>
+            </span>
+          </a>
+        {% endif %}
+
+        {# Versements projets #}
+        {% url 'versementprojet_create' as versproj_url %}
+        {% if versproj_url %}
+          <a class="btn-entry" href="{{ versproj_url }}">
+            <span class="icon"><i class="fas fa-project-diagram" aria-hidden="true"></i></span>
+            <span class="meta">
+              <span class="label">Versements projets</span>
+              <span class="hint">Contributions pour projets</span>
+            </span>
+          </a>
+        {% endif %}
+      </div>
+
+      <div class="small-muted text-center">
+        Appuyez sur une option pour ouvrir la page correspondante.
+      </div>
+    </main>
+
+    <footer class="app-footer" role="contentinfo">
+      <a href="{% url 'dashboard_president' %}" class="btn btn-outline-secondary btn-sm">Retour au tableau de bord</a>
+      <a href="javascript:location.reload()" class="btn btn-outline-secondary btn-sm">Rafraîchir</a>
+    </footer>
+  </div>
+
+  <!-- JS : Bootstrap dépend de Popper, mais on n'active pas de composants complexes ici -->
+  <script src="{% static 'assets/vendor/jquery/jquery-3.3.1.min.js' %}"></script>
+  <script src="{% static 'assets/vendor/bootstrap/js/bootstrap.bundle.js' %}"></script>
+</body>
+</html>

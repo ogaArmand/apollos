@@ -1,0 +1,180 @@
+{% load static %}
+{% load widget_tweaks %}
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{{ form_title|default:"Formulaire" }} — EEADCI</title>
+
+<link rel="stylesheet" href="{% static 'assets/vendor/bootstrap/css/bootstrap.min.css' %}">
+<link href="{% static 'assets/vendor/fonts/circular-std/style.css' %}" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'assets/vendor/fonts/fontawesome/css/fontawesome-all.css' %}">
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<style>
+  :root {
+    --accent: #007bff;
+    --muted: #6c757d;
+    --card-bg: #fff;
+  }
+
+  html, body {
+    height: 100%;
+    margin: 0;
+    font-family: 'Circular Std', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: #f8f9fa;
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+  }
+
+  .form-wrap {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 2rem;
+    width: 100%;
+    max-width: 980px;
+    min-height: 100vh;
+    box-sizing: border-box;
+  }
+
+  .panel-info {
+    display:flex;
+    flex-direction:column;
+    gap:1rem;
+    padding:2rem;
+    background: #e9ecef;
+    border-radius:1rem;
+    color:#333;
+    justify-content:center;
+  }
+
+  .panel-form {
+    display:flex;
+    flex-direction:column;
+    background: var(--card-bg);
+    border-radius:1rem;
+    box-shadow:0 18px 40px rgba(0,0,0,0.15);
+    min-height: 100vh;
+  }
+
+  .panel-form header {
+    padding:1.2rem;
+    background: var(--accent);
+    color:#fff;
+  }
+
+  .panel-form .body {
+    flex:1;
+    padding:1rem 1.2rem;
+    overflow-y: auto;
+  }
+
+  .form-group { margin-bottom:1rem; }
+  label { font-weight:600; color:#333; }
+
+  input.form-control, select.form-control, textarea.form-control {
+    width:100%;
+    padding:0.5rem 0.75rem;
+    border-radius:0.4rem;
+    border:1px solid #ccc;
+    background:#fff;
+  }
+
+  .form-check { margin-bottom:0.75rem; }
+  .form-check-input { margin-top:0.2rem; margin-right:0.5rem; }
+  .helptext { font-size:0.85rem; color:var(--muted); }
+  .errorlist { color:#c02; margin:0.25rem 0 0; padding-left:1rem; }
+
+  .panel-form .actions {
+    padding:0.8rem 1rem;
+    border-top:1px solid #ddd;
+    display:flex;
+    justify-content:space-between;
+    background:#f8f9fa;
+  }
+
+  .btn-primary { background: var(--accent); border:none; color:#fff; }
+  .btn-secondary { border-radius:0.3rem; }
+
+  @media(max-width:900px){
+    .form-wrap { grid-template-columns:1fr; gap:0; height:100vh; }
+    .panel-info { display:none; }
+    .panel-form { border-radius:0; min-height:100vh; height:100vh; }
+    .panel-form .body { padding:0.8rem 1rem; flex:1; }
+    .panel-form header { position:sticky; top:0; z-index:5; }
+    .panel-form .actions { position:sticky; bottom:0; z-index:6; }
+  }
+</style>
+</head>
+<body>
+
+<main class="form-wrap">
+  <aside class="panel-info">
+    <h3>Instructions</h3>
+    <p>Remplissez les champs du formulaire. Les champs obligatoires doivent être remplis.</p>
+  </aside>
+
+  <section class="panel-form">
+    <header><h2>{{ form_title|default:"Formulaire Membre" }}</h2></header>
+    <div class="body">
+      <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {{ form.media }}
+
+        {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+
+        {% for field in form.visible_fields %}
+          {% if field.field.widget.input_type == "checkbox" %}
+            <div class="form-check">
+              {{ field|add_class:"form-check-input" }}
+              <label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {% if field.help_text %}<div class="helptext">{{ field.help_text }}</div>{% endif %}
+              {% if field.errors %}
+                <ul class="errorlist">{% for err in field.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+              {% endif %}
+            </div>
+
+          {% elif field.field.widget.input_type == "radio" %}
+            <div class="form-group">
+              <label class="d-block">{{ field.label }}</label>
+              <div>{{ field }}</div>
+              {% if field.help_text %}<div class="helptext">{{ field.help_text }}</div>{% endif %}
+              {% if field.errors %}
+                <ul class="errorlist">{% for err in field.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+              {% endif %}
+            </div>
+
+          {% else %}
+            <div class="form-group">
+              {{ field.label_tag }}
+              {{ field|add_class:"form-control" }}
+              {% if field.help_text %}<div class="helptext">{{ field.help_text }}</div>{% endif %}
+              {% if field.errors %}
+                <ul class="errorlist">{% for err in field.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+              {% endif %}
+            </div>
+          {% endif %}
+        {% endfor %}
+
+        <div class="actions">
+          <a href="{{ cancel_url|default:'/' }}" class="btn btn-secondary btn-sm">Annuler</a>
+          <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<script src="{% static 'assets/vendor/jquery/jquery-3.3.1.min.js' %}"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="{% static 'assets/vendor/bootstrap/js/bootstrap.bundle.js' %}"></script>
+<script>
+  $(document).ready(function(){
+    $('.select2').select2({width:'100%', placeholder:'Sélectionnez...', allowClear:true});
+  });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,31 @@
+{% load mouvements_extras %}
+<div class="border rounded p-3 h-100">
+  <h6 class="mb-3"><i class="fas fa-file-alt me-1"></i> Lettre de recommandation</h6>
+  <div class="row g-3">
+    <div class="col-sm-6">
+      <small class="text-muted d-block">Numéro</small>
+      <div class="fw-medium">{{ object.numero_lettre|or_dash }}</div>
+    </div>
+    <div class="col-sm-6">
+      <small class="text-muted d-block">Date</small>
+      <div class="fw-medium">
+        {% if object.date_recommandation %}{{ object.date_recommandation|date:"d/m/Y" }}{% else %}—{% endif %}
+      </div>
+    </div>
+    <div class="col-12">
+      <small class="text-muted d-block">Pièce jointe</small>
+    {% if can_voir_fichier %}
+  {% if object.fichier_lettre %}
+    <a class="btn btn-sm btn-outline-primary" href="{{ object.fichier_lettre.url }}" target="_blank">
+      <i class="fas fa-download me-1"></i> Télécharger
+    </a>
+  {% else %}
+    <span class="text-muted">Aucun fichier joint</span>
+  {% endif %}
+{% else %}
+  <span class="text-muted">Fichier accessible uniquement aux églises source/destinataire.</span>
+{% endif %}
+
+    </div>
+  </div>
+</div>

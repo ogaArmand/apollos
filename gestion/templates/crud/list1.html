@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% load custom_tags %}
+{% block content %}
+
+        <div class="dashboard-wrapper">
+            <div class="dashboard-ecommerce">
+                              <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="page-header">
+                            <h2 class="pageheader-title"></h2>
+                            
+                            <div class="page-breadcrumb">
+                                <nav aria-label="breadcrumb">
+                                    <ol class="breadcrumb">
+                                        <li class="breadcrumb-item"><a href="#" class="breadcrumb-link">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page">{{ model_name }}</li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <h3>Scanner pour enregistrer un nouveau membre</h3>
+<img src="data:image/png;base64,{{ qr_code }}" alt="QR Code">
+
+
+<a href="{% url add_url_name %}" class="btn btn-primary mb-3">Ajouter</a>
+
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      {% for field in fields %}
+        <th>{{ field|title }}</th>
+      {% endfor %}
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for obj in object_list %}
+    <tr>
+      {% for field in fields %}
+        <td>{{ obj|get_attr:field }}</td>
+      {% endfor %}
+      <td>
+        <a href="{% url change_url_name obj.pk %}" class="btn btn-sm btn-warning">Modifier</a>
+        <a href="{% url delete_url_name obj.pk %}" class="btn btn-sm btn-danger">Supprimer</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

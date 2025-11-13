@@ -1,0 +1,64 @@
+
+{% extends "base.html" %}
+{% load custom_tags %}
+{% load static %}
+{% block content %}
+
+        <div class="dashboard-wrapper">
+            <div class="container-fluid dashboard-content">
+                               <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="page-header">
+                            <h2 class="pageheader-title"></h2>
+                            
+                            <div class="page-breadcrumb">
+                                <nav aria-label="breadcrumb">
+                                    <ol class="breadcrumb">
+                                        <li class="breadcrumb-item"><a href="#" class="breadcrumb-link">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page">{{ model_name }}</li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+<div class="row">
+    {% for membre in object_list %}
+        <div class="col-xl-3 col-lg-4 col-md-6 col-sm-12 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <!-- Photo -->
+                <img src="{% if membre.photo %}{{ membre.photo.url }}{% else %}{% static 'images/default-avatar.jpg' %}{% endif %}"
+                     alt="Photo de {{ membre.nom }}"
+                     class="card-img-top"
+                     style="height: 250px; object-fit: cover;">
+
+                <!-- Infos -->
+                <div class="card-body text-center">
+                    <h5 class="card-title mb-1">{{ membre.nom }}</h5>
+                    <p class="text-muted mb-2">
+                        {{ membre.eglise.nom|title }}
+                    </p>
+                    <small class="d-block mb-3">{{ membre.eglise.region.nom }}</small>
+
+                    <!-- Boutons d’action -->
+                    {% if membre.identificationpasteur %}
+                        <a href="{% url 'identificationpasteur_update' membre.identificationpasteur.id %}" 
+                           class="btn btn-sm btn-primary mb-1">
+                            Modifier fiche
+                        </a>
+                    {% else %}
+                        <a href="{% url 'identificationpasteur_create' membre.id %}" 
+                           class="btn btn-sm btn-success mb-1">
+                            Créer fiche
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <p class="text-muted">Aucun pasteur trouvé.</p>
+    {% endfor %}
+</div>
+
+            </div>
+                 {% endblock %}

@@ -1,0 +1,20 @@
+<ul class="list-unstyled mb-0">
+  <li>
+    <small class="text-muted">Accusé de réception</small><br>
+    {% if object.accuse_reception_at %}
+      <span class="fw-medium">{{ object.accuse_reception_at|date:"d/m/Y H:i" }}</span>
+      {% if object.accuse_reception_par %}<span class="text-muted">par {{ object.accuse_reception_par }}</span>{% endif %}
+    {% else %}
+      <span class="text-muted">—</span>
+    {% endif %}
+  </li>
+  <li class="mt-2">
+    <small class="text-muted">Validation</small><br>
+    {% if object.effectue %}
+      <span class="fw-medium">{{ object.effectue_at|date:"d/m/Y H:i" }}</span>
+      {% if object.effectue_par %}<span class="text-muted">par {{ object.effectue_par }}</span>{% endif %}
+    {% else %}
+      <span class="text-muted">—</span>
+    {% endif %}
+  </li>
+</ul>

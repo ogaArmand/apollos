@@ -1,0 +1,67 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+ 
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Confirmation de suppression</title>
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="{% static 'assets/vendor/bootstrap/css/bootstrap.min.css' %}">
+    <link href="{% static 'assets/vendor/fonts/circular-std/style.css' %}" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'assets/libs/css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'assets/vendor/fonts/fontawesome/css/fontawesome-all.css' %}">
+    <style>
+    html,
+    body {
+        height: 100%;
+    }
+
+    body {
+        display: -ms-flexbox;
+        display: flex;
+        -ms-flex-align: center;
+        align-items: center;
+        padding-top: 40px;
+        padding-bottom: 40px;
+    }
+    </style>
+</head>
+
+<body>
+
+    <div class="splash-container">
+        <div class="card ">
+        
+            <div class="card-header text-center">
+                <a href="#"><img class="logo-img" src="{% static 'img/LOGO BLEU copie.png' %}" alt="logo" width="50" height="auto"></a><span class="splash-description">Confirmation de suppression</span>
+            </div>
+              <form method="post">
+                    {% csrf_token %}
+            <div class="card-body">
+            
+                <p>Voulez-vous vraiment supprimer : <strong>{{ object|default:"Objet introuvable" }}</strong> ?</p>
+            
+            </div>
+            <div class="card-footer bg-white p-0  ">
+                <div class="card-footer-item card-footer-item-bordered">
+                    <button type="submit" class="btn btn-danger">Oui, supprimer</button>
+                </div>
+                    <div class="card-footer-item card-footer-item-bordered">
+                        <a href="{{ cancel_url|default:'/' }}" class="btn btn-secondary">Annuler</a>
+                    </div>
+                </div>
+                </form>
+            </div>
+    </div>
+  
+    <!-- ============================================================== -->
+    <!-- end login page  -->
+    <!-- ============================================================== -->
+    <!-- Optional JavaScript -->
+    <script src="{% static 'assets/vendor/jquery/jquery-3.3.1.min.js' %}"></script>
+    <script src="{% static 'assets/vendor/bootstrap/js/bootstrap.bundle.js' %}"></script>
+</body>
+ 
+</html>

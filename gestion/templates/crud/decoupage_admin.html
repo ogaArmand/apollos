@@ -1,0 +1,51 @@
+
+{% extends "base.html" %}
+{% load custom_tags %}
+{% load static %}
+{% block content %}
+
+        <div class="dashboard-wrapper">
+            <div class="container-fluid dashboard-content">
+                               <div class="row">
+                    <div class="col-xl-12 col-lg-12 col-md-12 col-sm-12 col-12">
+                        <div class="page-header">
+                            <h2 class="pageheader-title"></h2>
+                            
+                            <div class="page-breadcrumb">
+                                <nav aria-label="breadcrumb">
+                                    <ol class="breadcrumb">
+                                        <li class="breadcrumb-item"><a href="#" class="breadcrumb-link">Dashboard</a></li>
+                                        <li class="breadcrumb-item active" aria-current="page">{{ model_name }}</li>
+                                    </ol>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+<div class="row">
+
+    <h2>Découpage administratif de la Côte d’Ivoire</h2>
+    <div id="tree"></div>
+
+</div>
+
+            </div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    fetch("{% url 'decoupage_tree' %}")
+        .then(r => r.json())
+        .then(data => {
+            $('#tree').treeview({
+                data: data,
+                levels: 1,  // déplie tous les niveaux
+                showBorder: true,
+                highlightSelected: true,
+                expandIcon: 'bi bi-plus',
+                collapseIcon: 'bi bi-dash'
+            });
+        })
+        .catch(err => console.error("Erreur chargement découpage:", err));
+});
+
+    </script>
+                 {% endblock %}

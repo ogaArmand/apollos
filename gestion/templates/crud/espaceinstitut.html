@@ -1,0 +1,401 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+  :root{
+    --eeadci-primary:#0a2a7a;
+    --eeadci-primary-600:#0c3aa6;
+    --eeadci-soft:#f5f8ff;
+    --line:#e8eef7;
+    --ink:#0f172a;
+    --muted:#6b7280;
+    --radius:18px;
+    --shadow:0 18px 48px rgba(10,42,122,.12);
+    --shadow-sm:0 10px 28px rgba(10,42,122,.10);
+  }
+
+  /* Bandeau héro */
+  .hero{
+    position:relative;
+    background: linear-gradient(135deg, rgba(10,42,122,.12), rgba(10,42,122,.05));
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px;
+    overflow:hidden;
+  }
+  .hero::after{
+    content:"";
+    position:absolute; right:-80px; top:-80px;
+    width:240px; height:240px; border-radius:50%;
+    background: radial-gradient(closest-side, rgba(10,42,122,.18), transparent);
+    filter: blur(6px);
+  }
+
+  /* Cartes, chips, KPI */
+  .soft-card{
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    background:#fff;
+    box-shadow:var(--shadow-sm);
+  }
+  .chip{
+    display:inline-flex; align-items:center; gap:.5rem;
+    padding:.35rem .7rem; border-radius:999px;
+    border:1px solid var(--line); background:var(--eeadci-soft);
+    color:#1f2a44; font-size:.88rem; white-space:nowrap;
+  }
+  .chip i{ color:var(--eeadci-primary); }
+  .kpi{
+    border-radius:16px; border:1px solid var(--line); background:#fff;
+    box-shadow:var(--shadow-sm);
+    transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .kpi:hover{ transform: translateY(-3px); box-shadow: var(--shadow); }
+  .kpi .icon{
+    width:44px; height:44px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center;
+    background: linear-gradient(135deg, var(--eeadci-primary), var(--eeadci-primary-600));
+    color:#fff;
+  }
+
+  /* Avatar */
+  .avatar-xl{ width:120px; height:120px; object-fit:cover; border-radius:50%;
+    border:5px solid #fff; box-shadow:0 0 0 4px rgba(10,42,122,.18); }
+
+  /* Onglets (Bootstrap 5 pills) */
+  .nav-pills .nav-link{
+    border:1px solid var(--line); color:var(--ink);
+    border-radius:999px; padding:.5rem 1rem; background:#fff;
+  }
+  .nav-pills .nav-link.active{
+    background: var(--eeadci-primary); color:#fff; border-color:transparent;
+  }
+
+  .section-title{ color:var(--eeadci-primary); }
+
+  /* Pile d’actions à droite */
+  .action-stack .btn{ border-radius:12px; }
+  @media (min-width: 992px){
+    .action-stack{ display:flex; flex-direction:column; gap:.5rem; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <!-- Héro -->
+  <div class="hero mb-4">
+    <div class="d-flex justify-content-between align-items-start">
+      <div>
+        <h3 class="mb-1" style="color:var(--eeadci-primary)">Espace institut</h3>
+        <nav aria-label="breadcrumb">
+          <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="#" class="text-decoration-none">Dashboard</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ institut.nom|default:"Institut" }}</li>
+          </ol>
+        </nav>
+      </div>
+      {% comment %} Place pour un CTA si besoin {% endcomment %}
+    </div>
+  </div>
+
+  <!-- En-tête Institut -->
+  <div class="soft-card p-4 mb-4">
+    <div class="row align-items-center gy-3">
+      <div class="col-lg-8">
+        <div class="d-flex align-items-center gap-3">
+          <img
+            src="{% if institut.photo %}{{ institut.photo.url }}{% else %}{% static 'images/default-avatar.jpg' %}{% endif %}"
+            alt="Photo {{ institut.nom|default:'—' }}"
+            class="avatar-xl"
+          >
+          <div>
+            <h4 class="mb-1">{{ institut.nom|default:"Nom non renseigné" }}</h4>
+            <div class="text-muted small">
+              {% if institut.date_construction %}
+                <span class="me-3"><i class="fa fa-calendar me-1 text-primary"></i>Construit le {{ institut.date_construction|date:"d/m/Y" }}</span>
+              {% endif %}
+              {% if institut.capacite_accueil %}
+                <span class="me-3"><i class="fa fa-users me-1 text-primary"></i>Capacité : {{ institut.capacite_accueil }}</span>
+              {% endif %}
+            </div>
+
+            <div class="mt-2 d-flex flex-wrap gap-2">
+              {% for poste in institut.postes_institut_set.all %}
+                <span class="chip"><i class="fa fa-user"></i>
+                  {% if poste.pasteur %}{{ poste.pasteur.nom }}{% elif poste.membre %}{{ poste.membre.nom }}{% else %}—{% endif %} — {{ poste.poste.poste }}
+                </span>
+              {% empty %}
+                <span class="chip"><i class="fa fa-info-circle"></i> Aucun poste assigné</span>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact (affiché seulement si données présentes) -->
+      <div class="col-lg-4">
+        <div class="soft-card p-3">
+          <h6 class="section-title mb-2">Contact</h6>
+          <ul class="list-unstyled small mb-0">
+            {% if institut.email %}<li class="mb-1"><i class="fas fa-envelope me-2 text-primary"></i>{{ institut.email }}</li>{% endif %}
+            {% if institut.telephone %}<li class="mb-0"><i class="fas fa-phone me-2 text-primary"></i>{{ institut.telephone }}</li>{% endif %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-lg-3">
+      <div class="kpi p-3 d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-muted">Étudiants</div>
+          <div class="fs-3 fw-bold">{{ nombre_etudiant|default:"0" }}</div>
+        </div>
+        <div class="icon"><i class="fa fa-user-graduate"></i></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="kpi p-3 d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-muted">Enseignants</div>
+          <div class="fs-3 fw-bold">{{ total_enseignants|default:"0" }}</div>
+        </div>
+        <div class="icon"><i class="fa fa-chalkboard-teacher"></i></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="kpi p-3 d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-muted">Filles</div>
+          <div class="fs-3 fw-bold">{{ total_femmes|default:"0" }}</div>
+        </div>
+        <div class="icon"><i class="fa fa-venus"></i></div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="kpi p-3 d-flex align-items-center justify-content-between">
+        <div>
+          <div class="text-muted">Garçons</div>
+          <div class="fs-3 fw-bold">{{ total_hommes|default:"0" }}</div>
+        </div>
+        <div class="icon"><i class="fa fa-mars"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenu principal avec onglets -->
+  <div class="soft-card p-3">
+    <ul class="nav nav-pills nav-justified mb-3" id="instTabs" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="tab-stats" data-bs-toggle="pill" data-bs-target="#pane-stats" type="button" role="tab">
+          Quelques statistiques
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-etudiants" data-bs-toggle="pill" data-bs-target="#pane-etudiants" type="button" role="tab">
+          Liste des étudiants
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tab-stage" data-bs-toggle="pill" data-bs-target="#pane-stage" type="button" role="tab">
+          Stage école
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- Stats -->
+      <div class="tab-pane fade show active" id="pane-stats" role="tabpanel">
+        <h6 class="section-title mb-3">Histogramme empilé des participations au culte</h6>
+        <div class="soft-card p-3">
+          <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+            <div class="ms-auto">
+              <select class="form-select form-select-sm d-inline w-auto" id="periodSelect">
+                <option value="mois">Mois</option>
+                <option value="annee">Année</option>
+              </select>
+              <input type="month" id="monthInput" class="form-control form-control-sm d-inline w-auto ms-2" value="{{ now|date:'Y-m' }}">
+            </div>
+          </div>
+          <canvas id="cultesChart" height="120"></canvas>
+        </div>
+      </div>
+
+      <!-- Étudiants -->
+      <div class="tab-pane fade" id="pane-etudiants" role="tabpanel">
+        <h6 class="section-title mb-3">Étudiants inscrits</h6>
+
+        {% if etudiant %}
+          {% for e in etudiant %}
+          <div class="soft-card p-3 mb-3">
+            <div class="row align-items-center">
+              <div class="col-lg-9">
+                <div class="d-flex align-items-start gap-3">
+                  <img
+                    src="{% if e.pasteur.photo %}{{ e.pasteur.photo.url }}{% else %}{% static 'images/default-avatar.jpg' %}{% endif %}"
+                    alt="Photo {{ e.pasteur.nom|default:'—' }}" class="avatar-xl" style="width:96px;height:96px">
+                  <div>
+                    <h5 class="mb-1">{{ e.pasteur.nom|default:"Nom non renseigné" }}</h5>
+                    <div class="text-muted small">
+                      {% if e.pasteur.domicile %}<div class="mb-1"><i class="fa fa-map-marker-alt me-2 text-primary"></i>{{ e.pasteur.domicile }}</div>{% endif %}
+                      {% if e.pasteur.date_naissance %}<div class="mb-1"><i class="fa fa-calendar me-2 text-primary"></i>Naissance : {{ e.pasteur.date_naissance|date:"d/m/Y" }}</div>{% endif %}
+                    </div>
+                    <div class="mt-2 d-flex flex-wrap gap-2">
+                      {% if e.pasteur.cible %}<span class="chip"><i class="fa fa-church"></i> {{ e.pasteur.cible }}</span>{% endif %}
+                      {% if e.pasteur.cible and e.pasteur.cible.region %}<span class="chip"><i class="fa fa-location-arrow"></i> {{ e.pasteur.cible.region }}</span>{% endif %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-3 text-lg-end mt-3 mt-lg-0">
+                <div class="action-stack d-flex flex-wrap gap-2 justify-content-start justify-content-lg-end">
+                  <a href="{% url 'stageecole_profile_create' e.pasteur.id %}?institut_id={{ institut.id }}" class="btn btn-soft btn-sm">
+                    <i class="fas fa-graduation-cap me-1"></i> Stage école
+                  </a>
+                  <a href="{% url 'epousepasteur_update' e.id %}" class="btn btn-primary btn-sm">
+                    <i class="fa fa-pen me-1"></i> Modifier
+                  </a>
+                  <a href="{% url 'epousepasteur_delete' e.id %}" class="btn btn-outline-danger btn-sm">
+                    <i class="fa fa-trash me-1"></i> Supprimer
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="border-top mt-3 pt-2 small text-muted d-flex flex-wrap gap-3">
+              {% if e.pasteur.telephone or e.pasteur.contact1 %}<div><i class="fa fa-phone me-2"></i>{{ e.pasteur.telephone|default:e.pasteur.contact1 }}</div>{% endif %}
+              {% if e.pasteur.numero_cni_passeport %}<div><i class="fa fa-id-card me-2"></i>{{ e.pasteur.numero_cni_passeport }}</div>{% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="alert alert-light border">Aucun étudiant enregistré.</div>
+        {% endif %}
+      </div>
+
+      <!-- Stage école -->
+      <div class="tab-pane fade" id="pane-stage" role="tabpanel">
+        <h6 class="section-title mb-3">Stage école</h6>
+
+        {% if stageecole %}
+          {% for s in stageecole %}
+          <div class="soft-card p-3 mb-3">
+            <div class="row align-items-center">
+              <div class="col-lg-9">
+                <div class="d-flex align-items-start gap-3">
+                  <img
+                    src="{% if s.pasteur.membre.photo %}{{ s.pasteur.membre.photo.url }}{% else %}{% static 'images/default-avatar.jpg' %}{% endif %}"
+                    alt="Photo {{ s.pasteur.membre.nom|default:'—' }}" class="avatar-xl" style="width:96px;height:96px">
+                  <div>
+                    <h5 class="mb-1">{{ s.pasteur.membre.nom|default:"Nom non renseigné" }}</h5>
+                    <div class="text-muted small">
+                      {% if s.localite.localite and s.localite.localite.nom %}
+                        <div class="mb-1"><i class="fa fa-map-marker-alt me-2 text-primary"></i>Lieu du stage : {{ s.localite.localite.nom }}</div>
+                      {% endif %}
+                      {% if s.date_debut %}<div class="mb-1"><i class="fa fa-calendar me-2 text-primary"></i>Début : {{ s.date_debut|date:"d/m/Y" }}</div>{% endif %}
+                      {% if s.date_fin %}<div class="mb-1"><i class="fa fa-calendar me-2 text-primary"></i>Fin : {{ s.date_fin|date:"d/m/Y" }}</div>{% endif %}
+                    </div>
+                    <div class="mt-2 d-flex flex-wrap gap-2">
+                      {% if s.pasteur.cible %}<span class="chip"><i class="fa fa-church"></i> {{ s.pasteur.cible }}</span>{% endif %}
+                      {% if s.pasteur.cible and s.pasteur.cible.region %}<span class="chip"><i class="fa fa-location-arrow"></i> {{ s.pasteur.cible.region }}</span>{% endif %}
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-3 text-lg-end mt-3 mt-lg-0">
+                <div class="action-stack d-flex flex-wrap gap-2 justify-content-start justify-content-lg-end">
+                  <a href="{% url 'epousepasteur_update' s.id %}" class="btn btn-primary btn-sm">
+                    <i class="fa fa-pen me-1"></i> Modifier
+                  </a>
+                  <a href="{% url 'epousepasteur_delete' s.id %}" class="btn btn-outline-danger btn-sm">
+                    <i class="fa fa-trash me-1"></i> Supprimer
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div class="border-top mt-3 pt-2 small text-muted d-flex flex-wrap gap-3">
+              {% if s.pasteur.contact1 or s.pasteur.telephone %}<div><i class="fa fa-phone me-2"></i>{{ s.pasteur.telephone|default:s.pasteur.contact1 }}</div>{% endif %}
+              {% if s.pasteur.numero_cni_passeport %}<div><i class="fa fa-id-card me-2"></i>{{ s.pasteur.numero_cni_passeport }}</div>{% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="alert alert-light border">Aucun stage renseigné.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
+<script>
+  // Initialise la valeur du mois si l'input existe
+  (function(){
+    const monthEl = document.getElementById('monthInput');
+    if (monthEl && !monthEl.value) {
+      const now = new Date();
+      monthEl.value = now.toISOString().slice(0,7);
+    }
+  })();
+
+  const ctx = document.getElementById('cultesChart');
+  let cultesChart;
+
+  function fetchData(){
+    const period = document.getElementById('periodSelect').value;
+    const monthValue = document.getElementById('monthInput').value;
+    const params = new URLSearchParams({period});
+    if (period === 'mois' && monthValue){
+      const [year, month] = monthValue.split('-');
+      params.append('year', year);
+      params.append('month', month);
+    }
+    fetch(`/api/cultes-agregees/?${params.toString()}`)
+      .then(res => res.json())
+      .then(data => {
+        if (cultesChart) cultesChart.destroy();
+        const totals = (data.labels||[]).map((_, i)=> (data.hommes[i]||0)+(data.femmes[i]||0)+(data.enfants[i]||0));
+        cultesChart = new Chart(ctx, {
+          type:'bar',
+          data:{
+            labels:data.labels||[],
+            datasets:[
+              {label:'Hommes', data:data.hommes||[], backgroundColor:'#0d6efd'},
+              {label:'Femmes', data:data.femmes||[], backgroundColor:'rgba(255,99,132,.8)'},
+              {label:'Enfants', data:data.enfants||[], backgroundColor:'rgba(255,206,86,.85)'},
+            ]
+          },
+          options:{
+            responsive:true,
+            scales:{ x:{stacked:true}, y:{stacked:true, beginAtZero:true} },
+            plugins:{
+              legend:{ position:'top' },
+              datalabels:{
+                color:'#fff', anchor:'center', align:'center', font:{weight:'bold', size:11},
+                formatter:(v, ctx)=>{
+                  const t = totals[ctx.dataIndex]||0;
+                  return t ? `${v} (${(v/t*100).toFixed(1)}%)` : '';
+                }
+              }
+            }
+          },
+          plugins:[ChartDataLabels]
+        });
+      })
+      .catch(()=>{ /* silencieux */ });
+  }
+
+  document.getElementById('periodSelect').addEventListener('change', fetchData);
+  document.getElementById('monthInput').addEventListener('change', fetchData);
+  fetchData();
+</script>
+{% endblock %}

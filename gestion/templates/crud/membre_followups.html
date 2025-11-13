@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+  <h3>Compléter les informations pour : {{ membre.nom }}</h3>
+
+  <p>Plusieurs étapes sont nécessaires. Cliquez sur chaque bouton pour compléter le formulaire associé.</p>
+
+  <ul>
+    {% for f in followups %}
+      <li style="margin-bottom: .5rem;">
+        <a href="{{ f.url }}" class="btn btn-primary">{{ f.form_title }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+
+  <a href="{% url 'membre_list' %}" class="btn btn-secondary mt-3">Terminé / Revenir à la liste</a>
+{% endblock %}

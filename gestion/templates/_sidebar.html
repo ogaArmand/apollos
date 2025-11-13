@@ -1,0 +1,37 @@
+{% comment %} Sidebar dynamique EEADCI {% endcomment %}
+<nav class="sidebar">
+  <div class="nav-section">Menu</div>
+  <ul class="nav flex-column">
+
+    {# Tableau de bord toujours visible #}
+    {% url 'dashboard_router' as dashboard_url %}
+    <li class="nav-item">
+      {% if dashboard_url %}
+        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard_president' %}active{% endif %}" href="{{ dashboard_url }}">
+          <i class="fa fa-fw fa-user-circle"></i>
+          <span class="nav-label">Tableau de bord</span>
+        </a>
+      {% endif %}
+    </li>
+
+    {# Vérifie si l'utilisateur est superuser #}
+    {% if request.user.is_superuser %}
+      {# Affiche le menu complet pour admin (ancien code) #}
+      {% include '_sidebar_admin.html' %}
+    {% else %}
+      {# Menu pour utilisateur simple basé sur permissions #}
+      {% for model_name, url_name in permitted_models.items %}
+        {% url url_name as model_url %}
+        {% if model_url %}
+          <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == url_name %}active{% endif %}" href="{{ model_url }}">
+              <i class="fas fa-angle-right"></i>
+              <span class="nav-label">{{ model_name|capfirst }}</span>
+            </a>
+          </li>
+        {% endif %}
+      {% endfor %}
+    {% endif %}
+
+  </ul>
+</nav>

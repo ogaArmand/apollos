@@ -1,0 +1,11 @@
+{
+  "type": "Feature",
+  "properties": {
+    "nom": "Abidjan",
+    "type": "District"
+  },
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [[[]]]
+  }
+}

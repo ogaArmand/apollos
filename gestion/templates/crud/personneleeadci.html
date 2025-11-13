@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+{% load custom_tags %}
+{% load static %}
+
+{% block extra_head %}
+<style>
+  /* ===== Thème EEADCI ===== */
+  :root{
+    --eeadci-primary:#0a2a7a;     /* bleu église */
+    --eeadci-primary-600:#0c3aa6; /* bleu + vif */
+    --eeadci-soft:#f5f8ff;        /* fond doux */
+    --line:#e8eef7;
+    --ink:#0f172a;
+    --muted:#6b7280;
+    --radius:18px;
+    --shadow:0 15px 40px rgba(10,42,122,.12);
+    --shadow-sm:0 6px 18px rgba(10,42,122,.10);
+  }
+
+  /* Bandeau entête */
+  .hero {
+    background: linear-gradient(135deg, rgba(10,42,122,.10), rgba(10,42,122,.04));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px 20px;
+  }
+
+  /* Carte profil */
+  .profile-card{
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow:hidden;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    background:#fff;
+    position:relative;
+    isolation:isolate;
+  }
+  .profile-card::before{
+    content:"";
+    position:absolute;
+    inset:0 0 auto 0;
+    height:6px;
+    background: linear-gradient(90deg, var(--eeadci-primary), var(--eeadci-primary-600));
+  }
+  .profile-card:hover{
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+    border-color: rgba(10,42,122,.25);
+  }
+
+  /* Avatar cerclé */
+  .avatar-xl{
+    height:100px; width:100px; object-fit:cover;
+    border-radius:50%; border:4px solid #fff;
+    box-shadow:0 0 0 3px rgba(10,42,122,.15);
+  }
+
+  /* Badges “chips” */
+  .chip{
+    display:inline-flex; align-items:center; gap:.4rem;
+    padding:.35rem .6rem;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background: var(--eeadci-soft);
+    color:#1f2a44; font-size:.86rem;
+    white-space:nowrap;
+  }
+  .chip i{ color: var(--eeadci-primary); opacity:.9; }
+
+  /* Boutons d’action */
+  .action-bar .btn{
+    border-radius: 12px;
+  }
+  .btn-soft{
+    background: #f2f6ff;
+    border: 1px solid var(--line);
+    color: var(--eeadci-primary);
+  }
+  .btn-soft:hover{
+    background:#e8efff;
+    border-color: rgba(10,42,122,.3);
+    color: var(--eeadci-primary-600);
+  }
+
+  /* Bandeau contact */
+  .contact-strip{
+    background: linear-gradient(180deg,#fff, #f9fbff);
+    border-top: 1px dashed var(--line);
+  }
+
+  /* Barre de recherche */
+  .search-wrap{
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
+  .search-wrap .form-control{
+    border:none; outline: none; box-shadow:none;
+  }
+  .search-wrap .btn{
+    border-top-left-radius:0; border-bottom-left-radius:0;
+  }
+
+  /* Petits plus */
+  .label-muted{ color: var(--muted); font-size:.9rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  <!-- En-tête -->
+  <div class="row mb-3">
+    <div class="col-12">
+      <div class="hero d-flex align-items-center justify-content-between">
+        <div>
+          <h3 class="mb-1" style="color:var(--eeadci-primary)">{{ model_name }}</h3>
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+              <li class="breadcrumb-item"><a href="#" class="text-decoration-none">Dashboard</a></li>
+              <li class="breadcrumb-item active" aria-current="page">{{ model_name }}</li>
+            </ol>
+          </nav>
+        </div>
+        <a href="{% url add_url_name %}" class="btn btn-primary px-3">
+          <i class="fas fa-plus me-2"></i>Nouveau agent
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recherche + filtres -->
+  <div class="row mb-3">
+    <div class="col-12">
+      <div class="search-wrap bg-white p-3">
+        <form method="get" class="row g-2 align-items-center">
+          <div class="col-12 col-md-6">
+            <div class="input-group">
+              <span class="input-group-text bg-white border-0"><i class="fas fa-search text-muted"></i></span>
+              <input class="form-control" type="search" name="q" placeholder="Rechercher un pasteur (nom, matricule, église)…" value="{{ search_query|default:'' }}">
+            </div>
+          </div>
+
+          {# Filtres optionnels : n'affiche que s'ils existent dans le contexte #}
+          {% if grades %}
+          <div class="col-6 col-md-3">
+            <select name="grade" class="form-select">
+              <option value="">— Tous grades —</option>
+              {% for g in grades %}
+                <option value="{{ g.id }}" {% if request.GET.grade|default:'' == g.id|stringformat:'s' %}selected{% endif %}>{{ g.grade }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          {% endif %}
+
+          {% if regions %}
+          <div class="col-6 col-md-3">
+            <select name="region" class="form-select">
+              <option value="">— Toutes régions —</option>
+              {% for r in regions %}
+                <option value="{{ r.id }}" {% if request.GET.region|default:'' == r.id|stringformat:'s' %}selected{% endif %}>{{ r }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          {% endif %}
+
+          <div class="col-12 col-md-3 ms-auto text-end">
+            <button class="btn btn-primary"><i class="fas fa-filter me-2"></i>Appliquer</button>
+            <a href="." class="btn btn-soft ms-1"><i class="fas fa-undo me-1"></i>Réinitialiser</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Liste des pasteurs -->
+  <div class="row g-3">
+    <div class="col-12">
+
+      {% for personnel in personnels %}
+      <div class="profile-card mb-2">
+        <div class="p-3 p-md-4">
+          <div class="row align-items-center gy-3">
+            <!-- Gauche -->
+            <div class="col-xl-9 col-lg-8">
+              <div class="d-flex align-items-start">
+                <img
+                  src="{% if personnel.membre.photo %}{{ personnel.membre.photo.url }}{% else %}{% static 'images/default-avatar.jpg' %}{% endif %}"
+                  alt="Photo de {{ personnel.membre.nom|default:'—' }}"
+                  class="avatar-xl me-3"
+                >
+                <div class="flex-grow-1">
+                  <div class="d-flex flex-wrap align-items-center gap-2">
+                    <h5 class="mb-0">{{ personnel.membre.nom|default:"Nom non renseigné" }}</h5>
+                  
+                  </div>
+
+                  <p class="mb-2 mt-1 text-muted">
+                    <i class="fa fa-id-badge me-2" style="color:var(--eeadci-primary)"></i>
+                    {{ personnel.fonction.fonction|default:"Statut non renseigné" }}
+                  </p>
+
+                  <div class="text-muted small">
+                    {% if personnel.membre.domicile %}
+                      <div class="mb-1"><i class="fa fa-map-marker-alt me-2" style="color:var(--eeadci-primary)"></i>{{ personnel.membre.domicile }}</div>
+                    {% endif %}
+                    {% if personnel.dateemboche %}
+                      <div class="mb-1"><i class="fa fa-calendar me-2" style="color:var(--eeadci-primary)"></i>Date d'emboche : {{ personnel.dateemboche|date:"d/m/Y" }}</div>
+                    {% endif %}
+                  </div>
+
+                  <!-- Chips infos -->
+                  <div class="mt-3 d-flex flex-wrap gap-2">
+                    {% if personnel.membre.cible %}
+                      <span class="chip"><i class="fa fa-church"></i> {{ personnel.membre.cible }}</span>
+                    {% endif %}
+                    {% if personnel.membre.cible and personnel.membre.cible.region %}
+                      <span class="chip"><i class="fa fa-location-arrow"></i> {{ personnel.membre.cible.region }}</span>
+                    {% endif %}
+                    
+                  </div>
+                </div>
+              </div>
+            </div>
+
+<!-- Droite : actions -->
+<div class="col-xl-3 col-lg-4">
+  <div class="action-bar d-flex flex-wrap flex-lg-column gap-2 text-nowrap">
+
+    <a href="{% url change_url_name personnel.id %}" class="btn btn-primary btn-sm w-100">
+      <i class="fas fa-pen me-1"></i> Modifier
+    </a>
+    <a href="{% url delete_url_name personnel.id %}" class="btn btn-outline-danger btn-sm w-100">
+      <i class="fas fa-trash me-1"></i> Supprimer
+    </a>
+  </div>
+</div>
+
+          </div>
+        </div>
+
+        <!-- Contact -->
+        {% if personnel.membre.contact1 or personnel.membre.telephone %}
+        <div class="contact-strip px-3 px-md-4 py-2">
+          <div class="d-flex flex-wrap gap-3 small">
+            {% if personnel.membre.telephone or personnel.membre.contact1 %}
+              <div><i class="fa fa-phone me-2"></i>{{ personnel.membre.telephone|default:personnel.membre.contact1 }}</div>
+            {% endif %}
+             {% if personnel.fonction.service.service %}
+              <div><i class="fa fa-map-marker-alt"></i> Service : {{ personnel.fonction.service.service }}</div>
+            {% endif %}
+            
+          </div>
+        </div>
+        {% endif %}
+      </div>
+      {% empty %}
+        <div class="alert alert-light border text-center">
+          <i class="fas fa-info-circle me-2"></i> Aucun pasteur trouvé.
+        </div>
+      {% endfor %}
+
+    </div>
+  </div>
+
+
+  <div class="row mt-3">
+    <div class="col-12">
+      <nav aria-label="Pagination">
+        <ul class="pagination pagination-sm justify-content-center">
+         
+        </ul>
+      </nav>
+    </div>
+  </div>
+ 
+</div>
+{% endblock %}

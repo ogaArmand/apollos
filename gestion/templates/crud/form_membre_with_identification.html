@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block content %}
+  <h3>Enregistrer un membre</h3>
+
+  <form method="post" enctype="multipart/form-data" id="membre-main-form">
+    {% csrf_token %}
+
+    <div class="mb-3">
+      {{ membre_form.non_field_errors }}
+      {# Affiche champs du membre, par exemple #}
+      {% for field in membre_form %}
+        <div class="mb-2">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+          {% for error in field.errors %}<div class="text-danger">{{ error }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <hr>
+
+    <div id="identification-section" style="display: none;">
+      <h4>Identification du Pasteur</h4>
+      {{ ident_form.non_field_errors }}
+      {% for field in ident_form %}
+        <div class="mb-2">
+          <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+          {% for error in field.errors %}<div class="text-danger">{{ error }}</div>{% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <button type="submit" class="btn btn-primary">Enregistrer</button>
+
+    <a href="{% url 'membre_list' %}" class="btn btn-secondary">Annuler</a>
+  </form>
+<script>
+(function(){
+  // Exécuter sur DOMReady pour être sûr que les éléments existent
+  document.addEventListener('DOMContentLoaded', function() {
+    const statusSelect = document.getElementById('id_status');
+    const identSection = document.getElementById('identification-section');
+
+    if (!identSection) {
+      console.warn('identification-section introuvable');
+      return;
+    }
+
+    if (!statusSelect) {
+      console.warn('select #id_status introuvable');
+      return;
+    }
+
+    // Récupère le texte sélectionné depuis le <select> natif
+    function getSelectedTextFromSelect() {
+      const sel = statusSelect;
+      if (!sel) return '';
+      const opt = sel.options[sel.selectedIndex];
+      return opt ? (opt.textContent || opt.innerText || '') : '';
+    }
+
+    // Récupère le texte affiché par Select2 (s'il est présent)
+    function getSelectedTextFromSelect2Container() {
+      // Select2 crée un élément avec id "select2-<id> -container" (ex: select2-id_status-container)
+      const container = document.getElementById('select2-id_status-container');
+      if (container) {
+        return container.textContent || container.innerText || '';
+      }
+      // fallback : chercher l'élément rendu avec la classe select2-selection__rendered
+      const rendered = document.querySelector('.select2-selection__rendered');
+      if (rendered) return rendered.textContent || rendered.innerText || '';
+      return '';
+    }
+
+    // Récupère le texte le plus fiable disponible
+    function getSelectedText() {
+      const fromSelect2 = getSelectedTextFromSelect2Container().trim();
+      if (fromSelect2) return fromSelect2;
+      return getSelectedTextFromSelect().trim();
+    }
+
+    function showIdentSection() {
+      // tu peux utiliser une classe 'd-none' si tu utilises bootstrap
+      identSection.style.display = ''; // remet l'affichage par défaut
+    }
+    function hideIdentSection() {
+      identSection.style.display = 'none';
+    }
+
+    function toggleIdentSection() {
+      const text = (getSelectedText() || '').toLowerCase().trim();
+      // attention à la casse : utiliser 'pasteur' en minuscules
+      if (text.includes('pasteur')) {
+        showIdentSection();
+      } else {
+        hideIdentSection();
+      }
+    }
+
+    // Écoute le change natif ; Select2 déclenche aussi 'change' sur le select natif
+    statusSelect.addEventListener('change', toggleIdentSection);
+
+    // Fallback pour Select2 : écouter l'événement 'select2:select' s'il existe
+    // (Select2 déclenche cet événement sur l'élément select)
+    statusSelect.addEventListener('select2:select', toggleIdentSection);
+    statusSelect.addEventListener('select2:unselect', toggleIdentSection);
+
+    // Observer sur le conteneur Select2 (pour changements visuels)
+    const select2Container = document.getElementById('select2-id_status-container');
+    if (select2Container) {
+      const mo = new MutationObserver(toggleIdentSection);
+      mo.observe(select2Container, { childList: true, characterData: true, subtree: true });
+    } else {
+      // fallback : observer le rendu commun de Select2 si présent
+      const rendered = document.querySelector('.select2-selection__rendered');
+      if (rendered) {
+        const mo2 = new MutationObserver(toggleIdentSection);
+        mo2.observe(rendered, { childList: true, characterData: true, subtree: true });
+      }
+    }
+
+    // initial state — attendre un tick pour laisser Select2 s'initialiser si nécessaire
+    window.requestAnimationFrame(toggleIdentSection);
+
+    // En plus, exécuter encore après un petit délai si Select2 est initialisé asynchrone
+    setTimeout(toggleIdentSection, 200);
+  });
+})();
+</script>
+
+{% endblock %}

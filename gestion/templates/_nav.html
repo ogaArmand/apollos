@@ -1,0 +1,92 @@
+{% load static %}
+
+<header class="topbar d-flex align-items-center px-3 px-md-4">
+  <!-- Logo + bouton sidebar -->
+
+<div class="d-flex align-items-center gap-2">
+  <!-- Desktop: collapse sidebar -->
+  <button id="btnSidebarToggle" class="btn btn-outline-secondary btn-sm d-none d-lg-inline-flex" type="button" aria-label="Basculer la navigation">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  <!-- Mobile: ouvre l’offcanvas -->
+  <button class="btn btn-outline-secondary btn-sm d-inline-flex d-lg-none" type="button"
+          data-bs-toggle="offcanvas" data-bs-target="#appSidebar" aria-controls="appSidebar" aria-label="Ouvrir le menu">
+    <i class="fas fa-bars"></i>
+  </button>
+
+  {% url 'dashboard_router' as dashboard_url %}
+  <a href="{{ dashboard_url|default:'#' }}" class="brand-badge d-flex align-items-center gap-2 text-decoration-none">
+    <img src="{% static 'img/LOGO BLEU copie.png' %}" alt="EEADCI" style="height:32px">
+    <span class="fw-bold d-none d-sm-inline">APOLLOS EEADCI</span>
+  </a>
+</div>
+
+  <!-- Zone de droite -->
+  <div class="ms-auto d-flex align-items-center gap-3">
+    <!-- Barre de recherche -->
+    <form class="d-none d-md-flex" role="search">
+      <input class="form-control form-control-sm" type="search" placeholder="Recherche…" aria-label="Recherche">
+    </form>
+
+    <!-- Notifications -->
+    <div class="dropdown">
+      <button class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="fas fa-bell"></i>
+      </button>
+      <div class="dropdown-menu dropdown-menu-end p-0" style="min-width: 320px;">
+        <div class="p-3 border-bottom fw-bold">Notifications</div>
+        <div class="list-group list-group-flush" style="max-height: 280px; overflow:auto;">
+          <div class="list-group-item small text-muted">Aucune notification.</div>
+        </div>
+        <a class="dropdown-item text-center small" href="#">Tout voir</a>
+      </div>
+    </div>
+
+    <!-- Utilisateur connecté -->
+    <div class="dropdown">
+      <a class="d-flex align-items-center text-decoration-none" href="#" data-bs-toggle="dropdown" aria-expanded="false">
+        <img src="{{ avatar_url }}" alt="Avatar" class="rounded-circle" style="width:36px;height:36px;object-fit:cover">
+      </a>
+
+      <div class="dropdown-menu dropdown-menu-end">
+        <!-- Bloc infos membre -->
+        <div class="px-3 py-2">
+          <div class="fw-bold">{{ display_name }}</div>
+          <div class="text-muted small">{{ display_role }}</div>
+          {% if current_membre and current_membre.contact1 %}
+            <div class="text-muted small">📞 {{ current_membre.contact1 }}</div>
+          {% endif %}
+        </div>
+
+        <div class="dropdown-divider"></div>
+
+        <!-- Lien créer compte -->
+        {% url 'register' as register_url %}
+        {% if register_url %}
+          <a class="dropdown-item" href="{{ register_url }}">
+            <i class="fas fa-user me-2"></i>Créer un compte
+          </a>
+        {% endif %}
+
+        <!-- Paramètres -->
+        <a class="dropdown-item" href="#">
+          <i class="fas fa-cog me-2"></i>Paramètres
+        </a>
+
+        <div class="dropdown-divider"></div>
+
+        <!-- Déconnexion -->
+        {% url 'logout' as logout_url %}
+        {% if logout_url %}
+          <form action="{{ logout_url }}" method="post" class="px-3">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-danger w-100 btn-sm">
+              <i class="fas fa-power-off me-2"></i>Se déconnecter
+            </button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</header>

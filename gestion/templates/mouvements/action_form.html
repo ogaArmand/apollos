@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load custom_tags %}
+{% load widget_tweaks %}
+{% block content %}
+
+<div class="dashboard-wrapper">
+  <div class="container-fluid dashboard-content">
+
+    <!-- En-tête / Fil d’Ariane -->
+    <div class="row mb-4">
+      <div class="col-12">
+        <div class="page-header d-flex justify-content-between align-items-center">
+          <div>
+            <h3 class="mb-1">{{ title }}</h3>
+            <nav aria-label="breadcrumb">
+              <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="#" class="breadcrumb-link">{{ title }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ model_name }}</li>
+              </ol>
+            </nav>
+          </div>
+          <a class="btn btn-outline-secondary" href="{% url 'mouvement_detail' object.pk %}">
+            <i class="fas fa-arrow-left me-1"></i> Retour
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Résumé mouvement -->
+<div class="row mb-3">
+  <div class="col-xl-8 col-lg-9 col-md-11">
+    {% include "mouvements/_summary_row.html" %}
+    {% include "mouvements/_transfer_alert.html" %}
+  </div>
+</div>
+
+    <!-- Carte formulaire -->
+    <div class="row justify-content-center">
+      <div class="col-xl-8 col-lg-9 col-md-11">
+        <div class="card shadow-sm rounded-3">
+          <div class="card-header bg-primary text-white">
+            <h5 class="mb-0"><i class="fas fa-paper-plane me-2"></i>Émettre / modifier la recommandation</h5>
+          </div>
+
+          <div class="card-body">
+            <form method="post" enctype="multipart/form-data" novalidate>
+              {% csrf_token %}
+
+              {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                  {{ form.non_field_errors }}
+                </div>
+              {% endif %}
+
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Numéro de la lettre <span class="text-danger">*</span></label>
+                  {{ form.numero_lettre|add_class:"form-control"|attr:"placeholder:Ex : LETTRE-2025-001" }}
+                  {% if form.numero_lettre.errors %}<div class="text-danger small">{{ form.numero_lettre.errors }}</div>{% endif %}
+                </div>
+
+                <div class="col-md-6">
+                  <label class="form-label">Date de la recommandation <span class="text-danger">*</span></label>
+                  {{ form.date_recommandation|add_class:"form-control"|attr:"type:date" }}
+                  {% if form.date_recommandation.errors %}<div class="text-danger small">{{ form.date_recommandation.errors }}</div>{% endif %}
+                </div>
+
+                <div class="col-12">
+                  <label class="form-label">Lettre (scan/PDF)</label>
+                  {{ form.fichier_lettre|add_class:"form-control" }}
+                  {% if form.fichier_lettre.errors %}<div class="text-danger small">{{ form.fichier_lettre.errors }}</div>{% endif %}
+                  {% if object.fichier_lettre %}
+                    <div class="form-text mt-1">
+                      Fichier actuel :
+                      <a href="{{ object.fichier_lettre.url }}" target="_blank">
+                        Télécharger la version existante
+                      </a>
+                    </div>
+                  {% endif %}
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-end gap-2 mt-4">
+                <a class="btn btn-light" href="{% url 'mouvement_detail' object.pk %}">Annuler</a>
+                <button type="submit" class="btn btn-primary">
+                  <i class="fas fa-save me-1"></i> Enregistrer
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card-footer bg-light">
+            <small class="text-muted">
+              Après enregistrement, le mouvement passe en <strong>“En attente d’accusé”</strong>.
+              L’église destinataire pourra accuser réception et, si le mouvement est <em>définitif</em>, la mise à jour du membre sera appliquée automatiquement.
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

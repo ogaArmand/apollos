@@ -1,0 +1,77 @@
+/* Style global du formulaire */
+form.membre-form {
+    max-width: 800px;
+    margin: 20px auto;
+    padding: 20px;
+    background: #f9f9f9;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    font-family: "Segoe UI", sans-serif;
+}
+
+/* Style des fieldsets */
+form.membre-form fieldset {
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    padding: 20px;
+    background: #fff;
+}
+
+/* Légendes pour les sections */
+form.membre-form fieldset legend {
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: #333;
+    padding: 0 10px;
+}
+
+/* Style des labels */
+form.membre-form label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: #555;
+}
+
+/* Champs texte et select */
+form.membre-form input[type="text"],
+form.membre-form input[type="date"],
+form.membre-form input[type="number"],
+form.membre-form select,
+form.membre-form textarea {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 15px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    transition: border-color 0.3s;
+}
+
+/* Focus sur les champs */
+form.membre-form input:focus,
+form.membre-form select:focus,
+form.membre-form textarea:focus {
+    border-color: #007bff;
+    outline: none;
+    box-shadow: 0 0 6px rgba(0, 123, 255, 0.3);
+}
+
+/* Bouton submit */
+form.membre-form button[type="submit"] {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: #007bff;
+    color: #fff;
+    font-size: 1rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+form.membre-form button[type="submit"]:hover {
+    background: #0056b3;
+}

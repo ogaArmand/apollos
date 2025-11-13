@@ -1,0 +1,284 @@
+{% extends "base.html" %}
+{% load static %}
+
+{# --- Thème EEADCI (une seule fois par page !) --- #}
+{% block extra_head %}
+<style>
+  /* ===== Thème EEADCI ===== */
+  :root{
+    --eeadci-primary:#0a2a7a;     /* bleu église */
+    --eeadci-primary-600:#0c3aa6; /* bleu + vif */
+    --eeadci-soft:#f5f8ff;        /* fond doux */
+    --line:#e8eef7;
+    --ink:#0f172a;
+    --muted:#6b7280;
+    --radius:18px;
+    --shadow:0 15px 40px rgba(10,42,122,.12);
+    --shadow-sm:0 6px 18px rgba(10,42,122,.10);
+  }
+
+  /* Bandeau entête */
+  .hero {
+    background: linear-gradient(135deg, rgba(10,42,122,.10), rgba(10,42,122,.04));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px 20px;
+  }
+
+  /* Carte “profil / institut” */
+  .profile-card{
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow:hidden;
+    transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    background:#fff;
+    position:relative;
+    isolation:isolate;
+  }
+  .profile-card::before{
+    content:"";
+    position:absolute;
+    inset:0 0 auto 0;
+    height:6px;
+    background: linear-gradient(90deg, var(--eeadci-primary), var(--eeadci-primary-600));
+  }
+  .profile-card:hover{
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+    border-color: rgba(10,42,122,.25);
+  }
+
+  /* Avatar cerclé */
+  .avatar-lg{
+    height:72px; width:72px; object-fit:cover;
+    border-radius:50%; border:4px solid #fff;
+    box-shadow:0 0 0 3px rgba(10,42,122,.12);
+  }
+
+  /* Chips / badges */
+  .chip{
+    display:inline-flex; align-items:center; gap:.4rem;
+    padding:.35rem .6rem;
+    border-radius:999px;
+    border:1px solid var(--line);
+    background: var(--eeadci-soft);
+    color:#1f2a44; font-size:.86rem;
+    white-space:nowrap;
+  }
+  .chip i{ color: var(--eeadci-primary); opacity:.9; }
+
+  /* Barre de recherche */
+  .search-wrap{
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
+  .search-wrap .form-control{
+    border:none; outline: none; box-shadow:none;
+  }
+  .search-wrap .btn{
+    border-top-left-radius:0; border-bottom-left-radius:0;
+  }
+
+  /* Boutons d’action */
+  .btn-soft{
+    background: #f2f6ff;
+    border: 1px solid var(--line);
+    color: var(--eeadci-primary);
+  }
+  .btn-soft:hover{
+    background:#e8efff;
+    border-color: rgba(10,42,122,.3);
+    color: var(--eeadci-primary-600);
+  }
+
+  /* Petits plus */
+  .label-muted{ color: var(--muted); font-size:.9rem; }
+  .badge.text-bg-light { background-color: #f8f9fa !important; }
+  .card .small i { opacity: .9; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+
+  {# -------- En-tête -------- #}
+  <div class="row mb-3">
+    <div class="col-12">
+      <div class="hero d-flex align-items-center justify-content-between">
+        <div>
+          <h3 class="mb-1" style="color:var(--eeadci-primary)">{{ model_name|default:"Instituts EEADCI" }}</h3>
+          <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+              <li class="breadcrumb-item"><a href="#" class="text-decoration-none">Dashboard</a></li>
+              <li class="breadcrumb-item active" aria-current="page">{{ model_name|default:"Instituts" }}</li>
+            </ol>
+          </nav>
+        </div>
+
+        {# CTA principal #}
+        <div class="ms-auto">
+          {% if add_url_name %}
+            <a href="{% url add_url_name %}" class="btn btn-primary px-3">
+              <i class="fas fa-plus me-2"></i> Ajouter un institut
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# -------- Barre recherche -------- #}
+  <div class="row mb-3">
+    <div class="col-12">
+      <div class="search-wrap bg-white p-3">
+        <form method="get" class="w-100">
+          <div class="input-group input-group-lg">
+            <span class="input-group-text bg-white border-0"><i class="fas fa-search text-muted"></i></span>
+            <input
+              class="form-control"
+              type="search"
+              name="q"
+              placeholder="Rechercher un institut… (nom, capacité, responsable)"
+              aria-label="Recherche"
+              value="{{ search_query|default:'' }}"
+            >
+            <button class="btn btn-primary" type="submit">Rechercher</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  {# -------- Liste des instituts -------- #}
+  <div class="row g-3">
+    <div class="col-12">
+      {% for institut in instituts %}
+      <div class="profile-card">
+        <div class="p-3 p-md-4">
+          <div class="row align-items-center gy-3">
+
+            {# Avatar #}
+            <div class="col-xl-1 col-lg-2 col-md-2 col-3 text-center text-lg-start">
+              <img
+                src="{% if institut.photo %}{{ institut.photo.url }}{% else %}{% static 'images/default-avatar.jpg' %}{% endif %}"
+                alt="Photo de {{ institut.nom|default:'—' }}"
+                class="avatar-lg"
+              >
+            </div>
+
+            {# Infos principales #}
+            <div class="col-xl-8 col-lg-7 col-md-10 col-9">
+              <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between">
+                <div class="me-3">
+                  <div class="d-flex flex-wrap align-items-center gap-2">
+                    <h5 class="mb-0">{{ institut.nom|default:"Nom non renseigné" }}</h5>
+                    {% if institut.capacite_accueil %}
+                      <span class="label-muted">• Capacité : {{ institut.capacite_accueil }}</span>
+                    {% endif %}
+                  </div>
+
+                  <div class="text-muted small mt-1">
+                    {% if institut.date_construction %}
+                      <div class="mb-1">
+                        <i class="fa fa-calendar me-2" style="color:var(--eeadci-primary)"></i>
+                        Construction : {{ institut.date_construction|date:"d/m/Y" }}
+                      </div>
+                    {% endif %}
+                  </div>
+
+                  {# Postes associés (chips) #}
+                <div class="mt-2 d-flex flex-wrap gap-2">
+                {% for poste_associe in institut.postes_institut_set.all %}
+                    {% if forloop.counter <= 4 %}
+                    <span class="chip">
+                        <i class="fa fa-user"></i>{{ poste_associe.membre.nom }} — {{ poste_associe.poste.poste }}
+                    </span>
+                    {% endif %}
+                {% empty %}
+                    <span class="chip"><i class="fa fa-info-circle"></i> Aucun poste associé</span>
+                {% endfor %}
+                {% if institut.postes_institut_set.count > 4 %}
+                    <span class="chip" title="{{ institut.postes_institut_set.count }} postes au total">
+                    <i class="fa fa-plus"></i> +{{ institut.postes_institut_set.count|add:"-4" }} autre(s)
+                    </span>
+                {% endif %}
+                </div>
+
+                </div>
+              </div>
+            </div>
+
+            {# Actions (desktop : boutons ; mobile : menu) #}
+            <div class="col-xl-3 col-lg-3">
+              <div class="d-none d-lg-flex justify-content-end gap-2">
+                <a href="{% url 'postes_institut_espace_create' institut.id %}" class="btn btn-soft btn-sm">
+                  <i class="fas fa-user-plus me-1"></i> Enregistrer un poste
+                </a>
+                <a href="{% url 'espaceinstitut_list' institut.id %}" class="btn btn-info btn-sm text-white">
+                  <i class="fas fa-building me-1"></i> Espaces
+                </a>
+                {% if change_url_name %}
+                  <a href="{% url change_url_name institut.id %}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-pen me-1"></i> Modifier
+                  </a>
+                {% endif %}
+                {% if delete_url_name %}
+                  <a href="{% url delete_url_name institut.id %}" class="btn btn-outline-danger btn-sm">
+                    <i class="fas fa-trash me-1"></i> Supprimer
+                  </a>
+                {% endif %}
+              </div>
+
+              <div class="dropdown d-lg-none text-end">
+                <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  Actions
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li><a class="dropdown-item" href="{% url 'postes_institut_espace_create' institut.id %}">
+                    <i class="fas fa-user-plus me-2"></i> Enregistrer un poste
+                  </a></li>
+                  <li><a class="dropdown-item" href="{% url 'espaceinstitut_list' institut.id %}">
+                    <i class="fas fa-building me-2"></i> Espaces
+                  </a></li>
+                  {% if change_url_name %}
+                    <li><a class="dropdown-item" href="{% url change_url_name institut.id %}">
+                      <i class="fas fa-pen me-2"></i> Modifier
+                    </a></li>
+                  {% endif %}
+                  {% if delete_url_name %}
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item text-danger" href="{% url delete_url_name institut.id %}">
+                      <i class="fas fa-trash me-2"></i> Supprimer
+                    </a></li>
+                  {% endif %}
+                </ul>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      {% empty %}
+        <div class="alert alert-light border text-center">
+          <i class="fas fa-info-circle me-2"></i> Aucun institut trouvé.
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {# Pagination (si besoin) #}
+  {#
+  <div class="row mt-3">
+    <div class="col-12">
+      <nav aria-label="Pagination">
+        <ul class="pagination pagination-sm justify-content-center">…</ul>
+      </nav>
+    </div>
+  </div>
+  #}
+
+</div>
+{% endblock %}
